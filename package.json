@@ -1,0 +1,15 @@
+{
+  "name": "nuharis-skolni-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nuharis Školní agent: administrativní agent pro učitele, zástupce a ředitele středních škol",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "data": "node tools/generuj-ukazku.mjs",
+    "start": "node tools/server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

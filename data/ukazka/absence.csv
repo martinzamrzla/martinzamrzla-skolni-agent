@@ -1,0 +1,1012 @@
+zak;datum;predmet;hodin;stav;cely_den
+Z001;2026-09-03;Anglický jazyk;2;O;A
+Z001;2026-09-03;Matematika;1;O;A
+Z001;2026-09-03;Fyzika;1;O;A
+Z001;2026-11-13;Základy společenských věd;1;O;A
+Z001;2026-11-13;Český jazyk;1;O;A
+Z001;2026-11-13;Fyzika;1;O;A
+Z001;2026-11-13;Dějepis;1;O;A
+Z004;2026-10-27;Matematika;1;O;A
+Z004;2026-10-27;Český jazyk;2;O;A
+Z004;2026-10-27;Základy společenských věd;1;O;A
+Z004;2026-11-02;Český jazyk;1;O;A
+Z004;2026-11-02;Biologie;1;O;A
+Z004;2026-11-02;Matematika;1;O;A
+Z004;2026-11-02;Anglický jazyk;1;O;A
+Z004;2026-11-03;Matematika;1;O;A
+Z004;2026-11-03;Český jazyk;2;O;A
+Z004;2026-11-03;Základy společenských věd;1;O;A
+Z005;2026-09-18;Základy společenských věd;1;O;A
+Z005;2026-09-18;Český jazyk;1;O;A
+Z005;2026-09-18;Fyzika;1;O;A
+Z005;2026-09-18;Dějepis;1;O;A
+Z005;2026-09-21;Český jazyk;1;O;A
+Z005;2026-09-21;Biologie;1;O;A
+Z005;2026-09-21;Matematika;1;O;A
+Z005;2026-09-21;Anglický jazyk;1;O;A
+Z005;2026-09-22;Matematika;1;O;A
+Z005;2026-09-22;Český jazyk;2;O;A
+Z005;2026-09-22;Základy společenských věd;1;O;A
+Z006;2026-11-24;Matematika;1;C;A
+Z006;2026-11-24;Český jazyk;2;C;A
+Z006;2026-11-24;Základy společenských věd;1;C;A
+Z008;2026-09-09;Matematika;1;O;A
+Z008;2026-09-09;Anglický jazyk;1;O;A
+Z008;2026-09-09;Biologie;1;O;A
+Z008;2026-09-09;Dějepis;1;O;A
+Z008;2026-11-11;Matematika;1;O;A
+Z008;2026-11-11;Anglický jazyk;1;O;A
+Z008;2026-11-11;Biologie;1;O;A
+Z008;2026-11-11;Dějepis;1;O;A
+Z008;2026-11-19;Anglický jazyk;2;O;A
+Z008;2026-11-19;Matematika;1;O;A
+Z008;2026-11-19;Fyzika;1;O;A
+Z008;2026-11-20;Základy společenských věd;1;O;A
+Z008;2026-11-20;Český jazyk;1;O;A
+Z008;2026-11-20;Fyzika;1;O;A
+Z008;2026-11-20;Dějepis;1;O;A
+Z009;2026-10-27;Matematika;1;O;A
+Z009;2026-10-27;Český jazyk;2;O;A
+Z009;2026-10-27;Základy společenských věd;1;O;A
+Z011;2026-10-19;Český jazyk;1;O;A
+Z011;2026-10-19;Biologie;1;O;A
+Z011;2026-10-19;Matematika;1;O;A
+Z011;2026-10-19;Anglický jazyk;1;O;A
+Z011;2026-10-21;Matematika;1;O;A
+Z011;2026-10-21;Anglický jazyk;1;O;A
+Z011;2026-10-21;Biologie;1;O;A
+Z011;2026-10-21;Dějepis;1;O;A
+Z011;2026-10-22;Anglický jazyk;2;O;A
+Z011;2026-10-22;Matematika;1;O;A
+Z011;2026-10-22;Fyzika;1;O;A
+Z012;2026-09-11;Základy společenských věd;1;O;A
+Z012;2026-09-11;Český jazyk;1;O;A
+Z012;2026-09-11;Fyzika;1;O;A
+Z012;2026-09-11;Dějepis;1;O;A
+Z012;2026-09-24;Anglický jazyk;2;O;A
+Z012;2026-09-24;Matematika;1;O;A
+Z012;2026-09-24;Fyzika;1;O;A
+Z012;2026-09-25;Základy společenských věd;1;O;A
+Z012;2026-09-25;Český jazyk;1;O;A
+Z012;2026-09-25;Fyzika;1;O;A
+Z012;2026-09-25;Dějepis;1;O;A
+Z012;2026-11-05;Anglický jazyk;2;O;A
+Z012;2026-11-05;Matematika;1;O;A
+Z012;2026-11-05;Fyzika;1;O;A
+Z012;2026-11-06;Základy společenských věd;1;O;A
+Z012;2026-11-06;Český jazyk;1;O;A
+Z012;2026-11-06;Fyzika;1;O;A
+Z012;2026-11-06;Dějepis;1;O;A
+Z012;2026-11-09;Český jazyk;1;O;A
+Z012;2026-11-09;Biologie;1;O;A
+Z012;2026-11-09;Matematika;1;O;A
+Z012;2026-11-09;Anglický jazyk;1;O;A
+Z014;2026-10-06;Matematika;1;O;A
+Z014;2026-10-06;Český jazyk;2;O;A
+Z014;2026-10-06;Základy společenských věd;1;O;A
+Z014;2026-10-08;Anglický jazyk;2;O;A
+Z014;2026-10-08;Matematika;1;O;A
+Z014;2026-10-08;Fyzika;1;O;A
+Z014;2026-11-03;Matematika;1;O;A
+Z014;2026-11-03;Český jazyk;2;O;A
+Z014;2026-11-03;Základy společenských věd;1;O;A
+Z014;2026-11-04;Matematika;1;O;A
+Z014;2026-11-04;Anglický jazyk;1;O;A
+Z014;2026-11-04;Biologie;1;O;A
+Z014;2026-11-04;Dějepis;1;O;A
+Z015;2026-11-13;Základy společenských věd;1;O;A
+Z015;2026-11-13;Český jazyk;1;O;A
+Z015;2026-11-13;Fyzika;1;O;A
+Z015;2026-11-13;Dějepis;1;O;A
+Z016;2026-11-05;Anglický jazyk;2;O;A
+Z016;2026-11-05;Matematika;1;O;A
+Z016;2026-11-05;Fyzika;1;O;A
+Z016;2026-11-06;Základy společenských věd;1;O;A
+Z016;2026-11-06;Český jazyk;1;O;A
+Z016;2026-11-06;Fyzika;1;O;A
+Z016;2026-11-06;Dějepis;1;O;A
+Z016;2026-11-09;Český jazyk;1;O;A
+Z016;2026-11-09;Biologie;1;O;A
+Z016;2026-11-09;Matematika;1;O;A
+Z016;2026-11-09;Anglický jazyk;1;O;A
+Z017;2026-09-11;Základy společenských věd;1;O;A
+Z017;2026-09-11;Český jazyk;1;O;A
+Z017;2026-09-11;Fyzika;1;O;A
+Z017;2026-09-11;Dějepis;1;O;A
+Z017;2026-09-14;Český jazyk;1;O;A
+Z017;2026-09-14;Biologie;1;O;A
+Z017;2026-09-14;Matematika;1;O;A
+Z017;2026-09-14;Anglický jazyk;1;O;A
+Z018;2026-10-21;Matematika;1;O;A
+Z018;2026-10-21;Anglický jazyk;1;O;A
+Z018;2026-10-21;Biologie;1;O;A
+Z018;2026-10-21;Dějepis;1;O;A
+Z018;2026-10-22;Anglický jazyk;2;O;A
+Z018;2026-10-22;Matematika;1;O;A
+Z018;2026-10-22;Fyzika;1;O;A
+Z018;2026-10-23;Základy společenských věd;1;O;A
+Z018;2026-10-23;Český jazyk;1;O;A
+Z018;2026-10-23;Fyzika;1;O;A
+Z018;2026-10-23;Dějepis;1;O;A
+Z019;2026-11-12;Anglický jazyk;2;O;A
+Z019;2026-11-12;Matematika;1;O;A
+Z019;2026-11-12;Fyzika;1;O;A
+Z020;2026-10-13;Matematika;1;O;A
+Z020;2026-10-13;Český jazyk;2;O;A
+Z020;2026-10-13;Základy společenských věd;1;O;A
+Z020;2026-10-14;Matematika;1;O;A
+Z020;2026-10-14;Anglický jazyk;1;O;A
+Z020;2026-10-14;Biologie;1;O;A
+Z020;2026-10-14;Dějepis;1;O;A
+Z020;2026-10-15;Anglický jazyk;2;O;A
+Z020;2026-10-15;Matematika;1;O;A
+Z020;2026-10-15;Fyzika;1;O;A
+Z022;2026-09-03;Fyzika;1;O;N
+Z022;2026-09-07;Fyzika;1;O;N
+Z022;2026-09-21;Fyzika;1;O;N
+Z022;2026-10-01;Fyzika;1;O;N
+Z022;2026-11-12;Fyzika;1;O;N
+Z022;2026-11-16;Fyzika;1;O;N
+Z023;2026-11-09;Matematika;1;O;A
+Z023;2026-11-09;Fyzika;1;O;A
+Z023;2026-11-09;Český jazyk;1;O;A
+Z023;2026-11-09;Anglický jazyk;1;O;A
+Z023;2026-11-12;Anglický jazyk;1;O;A
+Z023;2026-11-12;Fyzika;1;O;A
+Z023;2026-11-12;Český jazyk;2;O;A
+Z023;2026-11-13;Biologie;1;O;A
+Z023;2026-11-13;Dějepis;1;O;A
+Z023;2026-11-13;Anglický jazyk;1;O;A
+Z023;2026-11-13;Matematika;1;O;A
+Z024;2026-09-10;Anglický jazyk;1;O;A
+Z024;2026-09-10;Fyzika;1;O;A
+Z024;2026-09-10;Český jazyk;2;O;A
+Z024;2026-09-25;Biologie;1;N;N
+Z024;2026-10-06;Český jazyk;1;O;A
+Z024;2026-10-06;Základy společenských věd;1;O;A
+Z024;2026-10-06;Dějepis;1;O;A
+Z024;2026-10-06;Biologie;1;O;A
+Z024;2026-10-07;Základy společenských věd;1;O;A
+Z024;2026-10-07;Matematika;2;O;A
+Z024;2026-10-07;Anglický jazyk;1;O;A
+Z024;2026-10-16;Matematika;1;N;N
+Z024;2026-11-13;Biologie;1;O;A
+Z024;2026-11-13;Dějepis;1;O;A
+Z024;2026-11-13;Anglický jazyk;1;O;A
+Z024;2026-11-13;Matematika;1;O;A
+Z024;2026-11-24;Český jazyk;1;C;A
+Z024;2026-11-24;Základy společenských věd;1;C;A
+Z024;2026-11-24;Dějepis;1;C;A
+Z024;2026-11-24;Biologie;1;C;A
+Z025;2026-11-12;Anglický jazyk;1;O;A
+Z025;2026-11-12;Fyzika;1;O;A
+Z025;2026-11-12;Český jazyk;2;O;A
+Z025;2026-11-13;Biologie;1;O;A
+Z025;2026-11-13;Dějepis;1;O;A
+Z025;2026-11-13;Anglický jazyk;1;O;A
+Z025;2026-11-13;Matematika;1;O;A
+Z025;2026-11-16;Matematika;1;O;A
+Z025;2026-11-16;Fyzika;1;O;A
+Z025;2026-11-16;Český jazyk;1;O;A
+Z025;2026-11-16;Anglický jazyk;1;O;A
+Z025;2026-11-18;Základy společenských věd;1;O;A
+Z025;2026-11-18;Matematika;2;O;A
+Z025;2026-11-18;Anglický jazyk;1;O;A
+Z025;2026-11-19;Anglický jazyk;1;O;A
+Z025;2026-11-19;Fyzika;1;O;A
+Z025;2026-11-19;Český jazyk;2;O;A
+Z026;2026-10-07;Základy společenských věd;1;O;A
+Z026;2026-10-07;Matematika;2;O;A
+Z026;2026-10-07;Anglický jazyk;1;O;A
+Z026;2026-10-22;Anglický jazyk;1;O;A
+Z026;2026-10-22;Fyzika;1;O;A
+Z026;2026-10-22;Český jazyk;2;O;A
+Z026;2026-10-23;Biologie;1;O;A
+Z026;2026-10-23;Dějepis;1;O;A
+Z026;2026-10-23;Anglický jazyk;1;O;A
+Z026;2026-10-23;Matematika;1;O;A
+Z026;2026-10-26;Matematika;1;O;A
+Z026;2026-10-26;Fyzika;1;O;A
+Z026;2026-10-26;Český jazyk;1;O;A
+Z026;2026-10-26;Anglický jazyk;1;O;A
+Z028;2026-09-30;Základy společenských věd;1;O;A
+Z028;2026-09-30;Matematika;2;O;A
+Z028;2026-09-30;Anglický jazyk;1;O;A
+Z028;2026-10-01;Anglický jazyk;1;O;A
+Z028;2026-10-01;Fyzika;1;O;A
+Z028;2026-10-01;Český jazyk;2;O;A
+Z028;2026-10-08;Anglický jazyk;1;O;A
+Z028;2026-10-08;Fyzika;1;O;A
+Z028;2026-10-08;Český jazyk;2;O;A
+Z028;2026-10-09;Biologie;1;O;A
+Z028;2026-10-09;Dějepis;1;O;A
+Z028;2026-10-09;Anglický jazyk;1;O;A
+Z028;2026-10-09;Matematika;1;O;A
+Z029;2026-09-17;Anglický jazyk;1;O;A
+Z029;2026-09-17;Fyzika;1;O;A
+Z029;2026-09-17;Český jazyk;2;O;A
+Z029;2026-10-26;Matematika;1;O;A
+Z029;2026-10-26;Fyzika;1;O;A
+Z029;2026-10-26;Český jazyk;1;O;A
+Z029;2026-10-26;Anglický jazyk;1;O;A
+Z029;2026-10-27;Český jazyk;1;O;A
+Z029;2026-10-27;Základy společenských věd;1;O;A
+Z029;2026-10-27;Dějepis;1;O;A
+Z029;2026-10-27;Biologie;1;O;A
+Z029;2026-11-06;Biologie;1;N;A
+Z029;2026-11-06;Dějepis;1;N;A
+Z029;2026-11-06;Anglický jazyk;1;N;A
+Z029;2026-11-06;Matematika;1;N;A
+Z030;2026-10-06;Český jazyk;1;O;A
+Z030;2026-10-06;Základy společenských věd;1;O;A
+Z030;2026-10-06;Dějepis;1;O;A
+Z030;2026-10-06;Biologie;1;O;A
+Z030;2026-10-19;Matematika;1;O;A
+Z030;2026-10-19;Fyzika;1;O;A
+Z030;2026-10-19;Český jazyk;1;O;A
+Z030;2026-10-19;Anglický jazyk;1;O;A
+Z030;2026-11-16;Matematika;1;O;A
+Z030;2026-11-16;Fyzika;1;O;A
+Z030;2026-11-16;Český jazyk;1;O;A
+Z030;2026-11-16;Anglický jazyk;1;O;A
+Z030;2026-11-18;Základy společenských věd;1;O;A
+Z030;2026-11-18;Matematika;2;O;A
+Z030;2026-11-18;Anglický jazyk;1;O;A
+Z030;2026-11-19;Anglický jazyk;1;O;A
+Z030;2026-11-19;Fyzika;1;O;A
+Z030;2026-11-19;Český jazyk;2;O;A
+Z031;2026-10-15;Anglický jazyk;1;O;A
+Z031;2026-10-15;Fyzika;1;O;A
+Z031;2026-10-15;Český jazyk;2;O;A
+Z031;2026-10-16;Biologie;1;O;A
+Z031;2026-10-16;Dějepis;1;O;A
+Z031;2026-10-16;Anglický jazyk;1;O;A
+Z031;2026-10-16;Matematika;1;O;A
+Z031;2026-10-19;Matematika;1;O;A
+Z031;2026-10-19;Fyzika;1;O;A
+Z031;2026-10-19;Český jazyk;1;O;A
+Z031;2026-10-19;Anglický jazyk;1;O;A
+Z031;2026-11-06;Biologie;1;O;A
+Z031;2026-11-06;Dějepis;1;O;A
+Z031;2026-11-06;Anglický jazyk;1;O;A
+Z031;2026-11-06;Matematika;1;O;A
+Z031;2026-11-09;Matematika;1;O;A
+Z031;2026-11-09;Fyzika;1;O;A
+Z031;2026-11-09;Český jazyk;1;O;A
+Z031;2026-11-09;Anglický jazyk;1;O;A
+Z031;2026-11-26;Anglický jazyk;1;C;A
+Z031;2026-11-26;Fyzika;1;C;A
+Z031;2026-11-26;Český jazyk;2;C;A
+Z034;2026-10-16;Dějepis;1;C;N
+Z034;2026-11-12;Anglický jazyk;1;C;A
+Z034;2026-11-12;Fyzika;1;C;A
+Z034;2026-11-12;Český jazyk;2;C;A
+Z035;2026-10-09;Biologie;1;O;A
+Z035;2026-10-09;Dějepis;1;O;A
+Z035;2026-10-09;Anglický jazyk;1;O;A
+Z035;2026-10-09;Matematika;1;O;A
+Z035;2026-10-22;Anglický jazyk;1;O;A
+Z035;2026-10-22;Fyzika;1;O;A
+Z035;2026-10-22;Český jazyk;2;O;A
+Z035;2026-10-23;Biologie;1;O;A
+Z035;2026-10-23;Dějepis;1;O;A
+Z035;2026-10-23;Anglický jazyk;1;O;A
+Z035;2026-10-23;Matematika;1;O;A
+Z036;2026-09-29;Český jazyk;1;O;A
+Z036;2026-09-29;Základy společenských věd;1;O;A
+Z036;2026-09-29;Dějepis;1;O;A
+Z036;2026-09-29;Biologie;1;O;A
+Z036;2026-09-30;Základy společenských věd;1;O;A
+Z036;2026-09-30;Matematika;2;O;A
+Z036;2026-09-30;Anglický jazyk;1;O;A
+Z036;2026-10-01;Anglický jazyk;1;O;A
+Z036;2026-10-01;Fyzika;1;O;A
+Z036;2026-10-01;Český jazyk;2;O;A
+Z036;2026-10-07;Základy společenských věd;1;O;A
+Z036;2026-10-07;Matematika;2;O;A
+Z036;2026-10-07;Anglický jazyk;1;O;A
+Z036;2026-10-08;Anglický jazyk;1;O;A
+Z036;2026-10-08;Fyzika;1;O;A
+Z036;2026-10-08;Český jazyk;2;O;A
+Z036;2026-10-09;Biologie;1;O;A
+Z036;2026-10-09;Dějepis;1;O;A
+Z036;2026-10-09;Anglický jazyk;1;O;A
+Z036;2026-10-09;Matematika;1;O;A
+Z037;2026-09-04;Matematika;1;O;N
+Z037;2026-09-08;Český jazyk;1;O;A
+Z037;2026-09-08;Základy společenských věd;1;O;A
+Z037;2026-09-08;Dějepis;1;O;A
+Z037;2026-09-08;Biologie;1;O;A
+Z037;2026-09-09;Základy společenských věd;1;O;A
+Z037;2026-09-09;Matematika;2;O;A
+Z037;2026-09-09;Anglický jazyk;1;O;A
+Z037;2026-09-10;Anglický jazyk;1;O;A
+Z037;2026-09-10;Fyzika;1;O;A
+Z037;2026-09-10;Český jazyk;2;O;A
+Z037;2026-09-30;Matematika;1;O;N
+Z037;2026-10-02;Matematika;1;O;N
+Z037;2026-10-05;Matematika;1;O;N
+Z037;2026-10-09;Matematika;1;O;N
+Z037;2026-10-14;Matematika;1;O;N
+Z037;2026-10-16;Matematika;1;O;N
+Z037;2026-10-19;Matematika;1;O;N
+Z037;2026-11-18;Matematika;1;O;N
+Z041;2026-10-21;Základy společenských věd;1;O;A
+Z041;2026-10-21;Matematika;2;O;A
+Z041;2026-10-21;Anglický jazyk;1;O;A
+Z041;2026-10-22;Anglický jazyk;1;O;A
+Z041;2026-10-22;Fyzika;1;O;A
+Z041;2026-10-22;Český jazyk;2;O;A
+Z041;2026-10-23;Biologie;1;O;A
+Z041;2026-10-23;Dějepis;1;O;A
+Z041;2026-10-23;Anglický jazyk;1;O;A
+Z041;2026-10-23;Matematika;1;O;A
+Z041;2026-10-26;Matematika;1;O;A
+Z041;2026-10-26;Fyzika;1;O;A
+Z041;2026-10-26;Český jazyk;1;O;A
+Z041;2026-10-26;Anglický jazyk;1;O;A
+Z041;2026-10-27;Český jazyk;1;O;A
+Z041;2026-10-27;Základy společenských věd;1;O;A
+Z041;2026-10-27;Dějepis;1;O;A
+Z041;2026-10-27;Biologie;1;O;A
+Z041;2026-11-02;Matematika;1;O;A
+Z041;2026-11-02;Fyzika;1;O;A
+Z041;2026-11-02;Český jazyk;1;O;A
+Z041;2026-11-02;Anglický jazyk;1;O;A
+Z041;2026-11-03;Český jazyk;1;O;A
+Z041;2026-11-03;Základy společenských věd;1;O;A
+Z041;2026-11-03;Dějepis;1;O;A
+Z041;2026-11-03;Biologie;1;O;A
+Z041;2026-11-04;Základy společenských věd;1;O;A
+Z041;2026-11-04;Matematika;2;O;A
+Z041;2026-11-04;Anglický jazyk;1;O;A
+Z041;2026-11-05;Anglický jazyk;1;O;A
+Z041;2026-11-05;Fyzika;1;O;A
+Z041;2026-11-05;Český jazyk;2;O;A
+Z041;2026-11-06;Biologie;1;O;A
+Z041;2026-11-06;Dějepis;1;O;A
+Z041;2026-11-06;Anglický jazyk;1;O;A
+Z041;2026-11-06;Matematika;1;O;A
+Z041;2026-11-09;Matematika;1;O;A
+Z041;2026-11-09;Fyzika;1;O;A
+Z041;2026-11-09;Český jazyk;1;O;A
+Z041;2026-11-09;Anglický jazyk;1;O;A
+Z041;2026-11-10;Český jazyk;1;O;A
+Z041;2026-11-10;Základy společenských věd;1;O;A
+Z041;2026-11-10;Dějepis;1;O;A
+Z041;2026-11-10;Biologie;1;O;A
+Z042;2026-09-22;Český jazyk;1;O;A
+Z042;2026-09-22;Základy společenských věd;1;O;A
+Z042;2026-09-22;Dějepis;1;O;A
+Z042;2026-09-22;Biologie;1;O;A
+Z042;2026-09-23;Základy společenských věd;1;O;A
+Z042;2026-09-23;Matematika;2;O;A
+Z042;2026-09-23;Anglický jazyk;1;O;A
+Z042;2026-09-24;Anglický jazyk;1;O;A
+Z042;2026-09-24;Fyzika;1;O;A
+Z042;2026-09-24;Český jazyk;2;O;A
+Z042;2026-10-09;Biologie;1;O;A
+Z042;2026-10-09;Dějepis;1;O;A
+Z042;2026-10-09;Anglický jazyk;1;O;A
+Z042;2026-10-09;Matematika;1;O;A
+Z043;2026-10-05;Matematika;1;O;A
+Z043;2026-10-05;Fyzika;1;O;A
+Z043;2026-10-05;Český jazyk;1;O;A
+Z043;2026-10-05;Anglický jazyk;1;O;A
+Z043;2026-10-06;Český jazyk;1;O;A
+Z043;2026-10-06;Základy společenských věd;1;O;A
+Z043;2026-10-06;Dějepis;1;O;A
+Z043;2026-10-06;Biologie;1;O;A
+Z043;2026-10-07;Základy společenských věd;1;O;A
+Z043;2026-10-07;Matematika;2;O;A
+Z043;2026-10-07;Anglický jazyk;1;O;A
+Z044;2026-09-17;Anglický jazyk;1;O;A
+Z044;2026-09-17;Fyzika;1;O;A
+Z044;2026-09-17;Český jazyk;2;O;A
+Z044;2026-09-18;Biologie;1;O;A
+Z044;2026-09-18;Dějepis;1;O;A
+Z044;2026-09-18;Anglický jazyk;1;O;A
+Z044;2026-09-18;Matematika;1;O;A
+Z044;2026-09-22;Dějepis;1;N;N
+Z044;2026-10-06;Biologie;1;N;N
+Z044;2026-10-14;Základy společenských věd;1;N;A
+Z044;2026-10-14;Matematika;2;N;A
+Z044;2026-10-14;Anglický jazyk;1;N;A
+Z044;2026-10-15;Anglický jazyk;1;N;A
+Z044;2026-10-15;Fyzika;1;N;A
+Z044;2026-10-15;Český jazyk;2;N;A
+Z044;2026-11-02;Fyzika;1;N;N
+Z044;2026-11-19;Anglický jazyk;1;O;A
+Z044;2026-11-19;Fyzika;1;O;A
+Z044;2026-11-19;Český jazyk;2;O;A
+Z045;2026-09-17;Fyzika;1;O;A
+Z045;2026-09-17;Dějepis;1;O;A
+Z045;2026-09-17;Český jazyk;1;O;A
+Z045;2026-09-17;Anglický jazyk;1;O;A
+Z045;2026-09-18;Anglický jazyk;1;O;A
+Z045;2026-09-18;Český jazyk;1;O;A
+Z045;2026-09-18;Fyzika;1;O;A
+Z045;2026-09-18;Matematika;1;O;A
+Z045;2026-09-21;Základy společenských věd;2;O;A
+Z045;2026-09-21;Český jazyk;1;O;A
+Z045;2026-09-21;Matematika;1;O;A
+Z045;2026-10-20;Dějepis;1;O;A
+Z045;2026-10-20;Matematika;1;O;A
+Z045;2026-10-20;Biologie;1;O;A
+Z045;2026-10-20;Český jazyk;1;O;A
+Z045;2026-10-21;Matematika;1;O;A
+Z045;2026-10-21;Anglický jazyk;2;O;A
+Z045;2026-10-21;Biologie;1;O;A
+Z045;2026-10-22;Fyzika;1;O;A
+Z045;2026-10-22;Dějepis;1;O;A
+Z045;2026-10-22;Český jazyk;1;O;A
+Z045;2026-10-22;Anglický jazyk;1;O;A
+Z045;2026-11-16;Základy společenských věd;2;O;A
+Z045;2026-11-16;Český jazyk;1;O;A
+Z045;2026-11-16;Matematika;1;O;A
+Z045;2026-11-18;Matematika;1;O;A
+Z045;2026-11-18;Anglický jazyk;2;O;A
+Z045;2026-11-18;Biologie;1;O;A
+Z046;2026-09-18;Anglický jazyk;1;O;A
+Z046;2026-09-18;Český jazyk;1;O;A
+Z046;2026-09-18;Fyzika;1;O;A
+Z046;2026-09-18;Matematika;1;O;A
+Z046;2026-09-21;Základy společenských věd;2;O;A
+Z046;2026-09-21;Český jazyk;1;O;A
+Z046;2026-09-21;Matematika;1;O;A
+Z047;2026-09-18;Anglický jazyk;1;O;A
+Z047;2026-09-18;Český jazyk;1;O;A
+Z047;2026-09-18;Fyzika;1;O;A
+Z047;2026-09-18;Matematika;1;O;A
+Z047;2026-09-21;Základy společenských věd;2;O;A
+Z047;2026-09-21;Český jazyk;1;O;A
+Z047;2026-09-21;Matematika;1;O;A
+Z047;2026-09-22;Dějepis;1;O;A
+Z047;2026-09-22;Matematika;1;O;A
+Z047;2026-09-22;Biologie;1;O;A
+Z047;2026-09-22;Český jazyk;1;O;A
+Z047;2026-09-29;Dějepis;1;O;A
+Z047;2026-09-29;Matematika;1;O;A
+Z047;2026-09-29;Biologie;1;O;A
+Z047;2026-09-29;Český jazyk;1;O;A
+Z047;2026-09-30;Matematika;1;O;A
+Z047;2026-09-30;Anglický jazyk;2;O;A
+Z047;2026-09-30;Biologie;1;O;A
+Z048;2026-10-23;Anglický jazyk;1;O;A
+Z048;2026-10-23;Český jazyk;1;O;A
+Z048;2026-10-23;Fyzika;1;O;A
+Z048;2026-10-23;Matematika;1;O;A
+Z048;2026-10-26;Základy společenských věd;2;O;A
+Z048;2026-10-26;Český jazyk;1;O;A
+Z048;2026-10-26;Matematika;1;O;A
+Z049;2026-09-16;Matematika;1;O;A
+Z049;2026-09-16;Anglický jazyk;2;O;A
+Z049;2026-09-16;Biologie;1;O;A
+Z049;2026-09-17;Fyzika;1;O;A
+Z049;2026-09-17;Dějepis;1;O;A
+Z049;2026-09-17;Český jazyk;1;O;A
+Z049;2026-09-17;Anglický jazyk;1;O;A
+Z049;2026-09-18;Anglický jazyk;1;O;A
+Z049;2026-09-18;Český jazyk;1;O;A
+Z049;2026-09-18;Fyzika;1;O;A
+Z049;2026-09-18;Matematika;1;O;A
+Z049;2026-10-07;Matematika;1;O;A
+Z049;2026-10-07;Anglický jazyk;2;O;A
+Z049;2026-10-07;Biologie;1;O;A
+Z049;2026-10-08;Fyzika;1;O;A
+Z049;2026-10-08;Dějepis;1;O;A
+Z049;2026-10-08;Český jazyk;1;O;A
+Z049;2026-10-08;Anglický jazyk;1;O;A
+Z049;2026-10-09;Anglický jazyk;1;O;A
+Z049;2026-10-09;Český jazyk;1;O;A
+Z049;2026-10-09;Fyzika;1;O;A
+Z049;2026-10-09;Matematika;1;O;A
+Z050;2026-09-18;Anglický jazyk;1;O;A
+Z050;2026-09-18;Český jazyk;1;O;A
+Z050;2026-09-18;Fyzika;1;O;A
+Z050;2026-09-18;Matematika;1;O;A
+Z050;2026-10-06;Dějepis;1;O;A
+Z050;2026-10-06;Matematika;1;O;A
+Z050;2026-10-06;Biologie;1;O;A
+Z050;2026-10-06;Český jazyk;1;O;A
+Z050;2026-10-07;Matematika;1;O;A
+Z050;2026-10-07;Anglický jazyk;2;O;A
+Z050;2026-10-07;Biologie;1;O;A
+Z050;2026-10-08;Fyzika;1;O;A
+Z050;2026-10-08;Dějepis;1;O;A
+Z050;2026-10-08;Český jazyk;1;O;A
+Z050;2026-10-08;Anglický jazyk;1;O;A
+Z051;2026-10-14;Matematika;1;O;A
+Z051;2026-10-14;Anglický jazyk;2;O;A
+Z051;2026-10-14;Biologie;1;O;A
+Z051;2026-10-15;Fyzika;1;O;A
+Z051;2026-10-15;Dějepis;1;O;A
+Z051;2026-10-15;Český jazyk;1;O;A
+Z051;2026-10-15;Anglický jazyk;1;O;A
+Z051;2026-11-11;Matematika;1;O;A
+Z051;2026-11-11;Anglický jazyk;2;O;A
+Z051;2026-11-11;Biologie;1;O;A
+Z051;2026-11-12;Fyzika;1;O;A
+Z051;2026-11-12;Dějepis;1;O;A
+Z051;2026-11-12;Český jazyk;1;O;A
+Z051;2026-11-12;Anglický jazyk;1;O;A
+Z051;2026-11-13;Anglický jazyk;1;O;A
+Z051;2026-11-13;Český jazyk;1;O;A
+Z051;2026-11-13;Fyzika;1;O;A
+Z051;2026-11-13;Matematika;1;O;A
+Z051;2026-11-19;Fyzika;1;O;A
+Z051;2026-11-19;Dějepis;1;O;A
+Z051;2026-11-19;Český jazyk;1;O;A
+Z051;2026-11-19;Anglický jazyk;1;O;A
+Z052;2026-11-02;Základy společenských věd;2;O;A
+Z052;2026-11-02;Český jazyk;1;O;A
+Z052;2026-11-02;Matematika;1;O;A
+Z052;2026-11-03;Dějepis;1;O;A
+Z052;2026-11-03;Matematika;1;O;A
+Z052;2026-11-03;Biologie;1;O;A
+Z052;2026-11-03;Český jazyk;1;O;A
+Z052;2026-11-04;Matematika;1;O;A
+Z052;2026-11-04;Anglický jazyk;2;O;A
+Z052;2026-11-04;Biologie;1;O;A
+Z053;2026-09-01;Dějepis;1;O;A
+Z053;2026-09-01;Matematika;1;O;A
+Z053;2026-09-01;Biologie;1;O;A
+Z053;2026-09-01;Český jazyk;1;O;A
+Z053;2026-09-02;Matematika;1;O;A
+Z053;2026-09-02;Anglický jazyk;2;O;A
+Z053;2026-09-02;Biologie;1;O;A
+Z053;2026-09-08;Dějepis;1;O;A
+Z053;2026-09-08;Matematika;1;O;A
+Z053;2026-09-08;Biologie;1;O;A
+Z053;2026-09-08;Český jazyk;1;O;A
+Z053;2026-09-09;Matematika;1;O;A
+Z053;2026-09-09;Anglický jazyk;2;O;A
+Z053;2026-09-09;Biologie;1;O;A
+Z053;2026-09-10;Fyzika;1;O;A
+Z053;2026-09-10;Dějepis;1;O;A
+Z053;2026-09-10;Český jazyk;1;O;A
+Z053;2026-09-10;Anglický jazyk;1;O;A
+Z053;2026-10-08;Fyzika;1;O;A
+Z053;2026-10-08;Dějepis;1;O;A
+Z053;2026-10-08;Český jazyk;1;O;A
+Z053;2026-10-08;Anglický jazyk;1;O;A
+Z053;2026-10-09;Anglický jazyk;1;O;A
+Z053;2026-10-09;Český jazyk;1;O;A
+Z053;2026-10-09;Fyzika;1;O;A
+Z053;2026-10-09;Matematika;1;O;A
+Z054;2026-09-04;Anglický jazyk;1;O;A
+Z054;2026-09-04;Český jazyk;1;O;A
+Z054;2026-09-04;Fyzika;1;O;A
+Z054;2026-09-04;Matematika;1;O;A
+Z054;2026-09-07;Základy společenských věd;2;O;A
+Z054;2026-09-07;Český jazyk;1;O;A
+Z054;2026-09-07;Matematika;1;O;A
+Z055;2026-09-21;Základy společenských věd;2;O;A
+Z055;2026-09-21;Český jazyk;1;O;A
+Z055;2026-09-21;Matematika;1;O;A
+Z055;2026-09-22;Dějepis;1;O;A
+Z055;2026-09-22;Matematika;1;O;A
+Z055;2026-09-22;Biologie;1;O;A
+Z055;2026-09-22;Český jazyk;1;O;A
+Z055;2026-09-23;Matematika;1;O;A
+Z055;2026-09-23;Anglický jazyk;2;O;A
+Z055;2026-09-23;Biologie;1;O;A
+Z055;2026-10-14;Matematika;1;O;A
+Z055;2026-10-14;Anglický jazyk;2;O;A
+Z055;2026-10-14;Biologie;1;O;A
+Z055;2026-11-06;Anglický jazyk;1;O;A
+Z055;2026-11-06;Český jazyk;1;O;A
+Z055;2026-11-06;Fyzika;1;O;A
+Z055;2026-11-06;Matematika;1;O;A
+Z055;2026-11-09;Základy společenských věd;2;O;A
+Z055;2026-11-09;Český jazyk;1;O;A
+Z055;2026-11-09;Matematika;1;O;A
+Z056;2026-11-26;Fyzika;1;C;A
+Z056;2026-11-26;Dějepis;1;C;A
+Z056;2026-11-26;Český jazyk;1;C;A
+Z056;2026-11-26;Anglický jazyk;1;C;A
+Z058;2026-09-08;Dějepis;1;O;A
+Z058;2026-09-08;Matematika;1;O;A
+Z058;2026-09-08;Biologie;1;O;A
+Z058;2026-09-08;Český jazyk;1;O;A
+Z058;2026-09-09;Matematika;1;O;A
+Z058;2026-09-09;Anglický jazyk;2;O;A
+Z058;2026-09-09;Biologie;1;O;A
+Z059;2026-09-25;Anglický jazyk;1;O;A
+Z059;2026-09-25;Český jazyk;1;O;A
+Z059;2026-09-25;Fyzika;1;O;A
+Z059;2026-09-25;Matematika;1;O;A
+Z059;2026-09-29;Dějepis;1;O;A
+Z059;2026-09-29;Matematika;1;O;A
+Z059;2026-09-29;Biologie;1;O;A
+Z059;2026-09-29;Český jazyk;1;O;A
+Z060;2026-09-24;Fyzika;1;O;A
+Z060;2026-09-24;Dějepis;1;O;A
+Z060;2026-09-24;Český jazyk;1;O;A
+Z060;2026-09-24;Anglický jazyk;1;O;A
+Z060;2026-09-25;Anglický jazyk;1;O;A
+Z060;2026-09-25;Český jazyk;1;O;A
+Z060;2026-09-25;Fyzika;1;O;A
+Z060;2026-09-25;Matematika;1;O;A
+Z060;2026-10-07;Matematika;1;O;A
+Z060;2026-10-07;Anglický jazyk;2;O;A
+Z060;2026-10-07;Biologie;1;O;A
+Z060;2026-10-08;Fyzika;1;O;A
+Z060;2026-10-08;Dějepis;1;O;A
+Z060;2026-10-08;Český jazyk;1;O;A
+Z060;2026-10-08;Anglický jazyk;1;O;A
+Z060;2026-10-09;Anglický jazyk;1;O;A
+Z060;2026-10-09;Český jazyk;1;O;A
+Z060;2026-10-09;Fyzika;1;O;A
+Z060;2026-10-09;Matematika;1;O;A
+Z060;2026-10-20;Dějepis;1;O;A
+Z060;2026-10-20;Matematika;1;O;A
+Z060;2026-10-20;Biologie;1;O;A
+Z060;2026-10-20;Český jazyk;1;O;A
+Z060;2026-10-21;Matematika;1;O;A
+Z060;2026-10-21;Anglický jazyk;2;O;A
+Z060;2026-10-21;Biologie;1;O;A
+Z063;2026-09-17;Fyzika;1;O;A
+Z063;2026-09-17;Dějepis;1;O;A
+Z063;2026-09-17;Český jazyk;1;O;A
+Z063;2026-09-17;Anglický jazyk;1;O;A
+Z063;2026-09-24;Fyzika;1;O;A
+Z063;2026-09-24;Dějepis;1;O;A
+Z063;2026-09-24;Český jazyk;1;O;A
+Z063;2026-09-24;Anglický jazyk;1;O;A
+Z064;2026-09-30;Matematika;1;O;A
+Z064;2026-09-30;Anglický jazyk;2;O;A
+Z064;2026-09-30;Biologie;1;O;A
+Z064;2026-10-01;Fyzika;1;O;A
+Z064;2026-10-01;Dějepis;1;O;A
+Z064;2026-10-01;Český jazyk;1;O;A
+Z064;2026-10-01;Anglický jazyk;1;O;A
+Z064;2026-10-02;Anglický jazyk;1;O;A
+Z064;2026-10-02;Český jazyk;1;O;A
+Z064;2026-10-02;Fyzika;1;O;A
+Z064;2026-10-02;Matematika;1;O;A
+Z064;2026-10-23;Anglický jazyk;1;O;A
+Z064;2026-10-23;Český jazyk;1;O;A
+Z064;2026-10-23;Fyzika;1;O;A
+Z064;2026-10-23;Matematika;1;O;A
+Z064;2026-10-26;Základy společenských věd;2;O;A
+Z064;2026-10-26;Český jazyk;1;O;A
+Z064;2026-10-26;Matematika;1;O;A
+Z064;2026-10-27;Dějepis;1;O;A
+Z064;2026-10-27;Matematika;1;O;A
+Z064;2026-10-27;Biologie;1;O;A
+Z064;2026-10-27;Český jazyk;1;O;A
+Z064;2026-11-09;Základy společenských věd;2;O;A
+Z064;2026-11-09;Český jazyk;1;O;A
+Z064;2026-11-09;Matematika;1;O;A
+Z066;2026-09-07;Základy společenských věd;2;O;A
+Z066;2026-09-07;Český jazyk;1;O;A
+Z066;2026-09-07;Matematika;1;O;A
+Z066;2026-09-21;Základy společenských věd;2;O;A
+Z066;2026-09-21;Český jazyk;1;O;A
+Z066;2026-09-21;Matematika;1;O;A
+Z066;2026-09-22;Dějepis;1;O;A
+Z066;2026-09-22;Matematika;1;O;A
+Z066;2026-09-22;Biologie;1;O;A
+Z066;2026-09-22;Český jazyk;1;O;A
+Z068;2026-09-18;Anglický jazyk;2;O;A
+Z068;2026-09-18;Český jazyk;1;O;A
+Z068;2026-09-18;Matematika;1;O;A
+Z068;2026-09-21;Základy společenských věd;1;O;A
+Z068;2026-09-21;Fyzika;1;O;A
+Z068;2026-09-21;Dějepis;1;O;A
+Z068;2026-09-21;Anglický jazyk;1;O;A
+Z068;2026-09-22;Biologie;1;O;A
+Z068;2026-09-22;Český jazyk;1;O;A
+Z068;2026-09-22;Matematika;1;O;A
+Z068;2026-09-22;Fyzika;1;O;A
+Z068;2026-10-12;Základy společenských věd;1;O;A
+Z068;2026-10-12;Fyzika;1;O;A
+Z068;2026-10-12;Dějepis;1;O;A
+Z068;2026-10-12;Anglický jazyk;1;O;A
+Z068;2026-10-13;Biologie;1;O;A
+Z068;2026-10-13;Český jazyk;1;O;A
+Z068;2026-10-13;Matematika;1;O;A
+Z068;2026-10-13;Fyzika;1;O;A
+Z069;2026-09-02;Biologie;1;O;A
+Z069;2026-09-02;Dějepis;1;O;A
+Z069;2026-09-02;Matematika;1;O;A
+Z069;2026-09-02;Základy společenských věd;1;O;A
+Z069;2026-09-03;Anglický jazyk;1;O;A
+Z069;2026-09-03;Český jazyk;2;O;A
+Z069;2026-09-03;Matematika;1;O;A
+Z069;2026-10-02;Anglický jazyk;2;O;A
+Z069;2026-10-02;Český jazyk;1;O;A
+Z069;2026-10-02;Matematika;1;O;A
+Z069;2026-10-05;Základy společenských věd;1;O;A
+Z069;2026-10-05;Fyzika;1;O;A
+Z069;2026-10-05;Dějepis;1;O;A
+Z069;2026-10-05;Anglický jazyk;1;O;A
+Z070;2026-11-20;Anglický jazyk;2;O;A
+Z070;2026-11-20;Český jazyk;1;O;A
+Z070;2026-11-20;Matematika;1;O;A
+Z071;2026-09-18;Anglický jazyk;2;O;A
+Z071;2026-09-18;Český jazyk;1;O;A
+Z071;2026-09-18;Matematika;1;O;A
+Z071;2026-09-21;Základy společenských věd;1;O;A
+Z071;2026-09-21;Fyzika;1;O;A
+Z071;2026-09-21;Dějepis;1;O;A
+Z071;2026-09-21;Anglický jazyk;1;O;A
+Z071;2026-09-25;Anglický jazyk;2;O;A
+Z071;2026-09-25;Český jazyk;1;O;A
+Z071;2026-09-25;Matematika;1;O;A
+Z071;2026-09-29;Biologie;1;O;A
+Z071;2026-09-29;Český jazyk;1;O;A
+Z071;2026-09-29;Matematika;1;O;A
+Z071;2026-09-29;Fyzika;1;O;A
+Z071;2026-10-19;Základy společenských věd;1;O;A
+Z071;2026-10-19;Fyzika;1;O;A
+Z071;2026-10-19;Dějepis;1;O;A
+Z071;2026-10-19;Anglický jazyk;1;O;A
+Z071;2026-11-25;Biologie;1;C;A
+Z071;2026-11-25;Dějepis;1;C;A
+Z071;2026-11-25;Matematika;1;C;A
+Z071;2026-11-25;Základy společenských věd;1;C;A
+Z072;2026-09-09;Biologie;1;O;A
+Z072;2026-09-09;Dějepis;1;O;A
+Z072;2026-09-09;Matematika;1;O;A
+Z072;2026-09-09;Základy společenských věd;1;O;A
+Z072;2026-11-19;Anglický jazyk;1;O;A
+Z072;2026-11-19;Český jazyk;2;O;A
+Z072;2026-11-19;Matematika;1;O;A
+Z072;2026-11-20;Anglický jazyk;2;O;A
+Z072;2026-11-20;Český jazyk;1;O;A
+Z072;2026-11-20;Matematika;1;O;A
+Z073;2026-09-30;Biologie;1;O;A
+Z073;2026-09-30;Dějepis;1;O;A
+Z073;2026-09-30;Matematika;1;O;A
+Z073;2026-09-30;Základy společenských věd;1;O;A
+Z073;2026-10-01;Anglický jazyk;1;O;A
+Z073;2026-10-01;Český jazyk;2;O;A
+Z073;2026-10-01;Matematika;1;O;A
+Z073;2026-10-02;Anglický jazyk;2;O;A
+Z073;2026-10-02;Český jazyk;1;O;A
+Z073;2026-10-02;Matematika;1;O;A
+Z073;2026-10-14;Biologie;1;O;A
+Z073;2026-10-14;Dějepis;1;O;A
+Z073;2026-10-14;Matematika;1;O;A
+Z073;2026-10-14;Základy společenských věd;1;O;A
+Z073;2026-10-15;Anglický jazyk;1;O;A
+Z073;2026-10-15;Český jazyk;2;O;A
+Z073;2026-10-15;Matematika;1;O;A
+Z073;2026-11-05;Anglický jazyk;1;O;A
+Z073;2026-11-05;Český jazyk;2;O;A
+Z073;2026-11-05;Matematika;1;O;A
+Z073;2026-11-06;Anglický jazyk;2;O;A
+Z073;2026-11-06;Český jazyk;1;O;A
+Z073;2026-11-06;Matematika;1;O;A
+Z074;2026-09-30;Biologie;1;O;A
+Z074;2026-09-30;Dějepis;1;O;A
+Z074;2026-09-30;Matematika;1;O;A
+Z074;2026-09-30;Základy společenských věd;1;O;A
+Z074;2026-10-01;Anglický jazyk;1;O;A
+Z074;2026-10-01;Český jazyk;2;O;A
+Z074;2026-10-01;Matematika;1;O;A
+Z075;2026-09-04;Anglický jazyk;2;O;A
+Z075;2026-09-04;Český jazyk;1;O;A
+Z075;2026-09-04;Matematika;1;O;A
+Z075;2026-09-07;Základy společenských věd;1;O;A
+Z075;2026-09-07;Fyzika;1;O;A
+Z075;2026-09-07;Dějepis;1;O;A
+Z075;2026-09-07;Anglický jazyk;1;O;A
+Z075;2026-09-08;Biologie;1;O;A
+Z075;2026-09-08;Český jazyk;1;O;A
+Z075;2026-09-08;Matematika;1;O;A
+Z075;2026-09-08;Fyzika;1;O;A
+Z075;2026-09-11;Anglický jazyk;2;O;A
+Z075;2026-09-11;Český jazyk;1;O;A
+Z075;2026-09-11;Matematika;1;O;A
+Z075;2026-09-14;Základy společenských věd;1;O;A
+Z075;2026-09-14;Fyzika;1;O;A
+Z075;2026-09-14;Dějepis;1;O;A
+Z075;2026-09-14;Anglický jazyk;1;O;A
+Z075;2026-09-15;Biologie;1;O;A
+Z075;2026-09-15;Český jazyk;1;O;A
+Z075;2026-09-15;Matematika;1;O;A
+Z075;2026-09-15;Fyzika;1;O;A
+Z075;2026-10-09;Anglický jazyk;2;O;A
+Z075;2026-10-09;Český jazyk;1;O;A
+Z075;2026-10-09;Matematika;1;O;A
+Z075;2026-10-12;Základy společenských věd;1;O;A
+Z075;2026-10-12;Fyzika;1;O;A
+Z075;2026-10-12;Dějepis;1;O;A
+Z075;2026-10-12;Anglický jazyk;1;O;A
+Z076;2026-10-26;Základy společenských věd;1;O;A
+Z076;2026-10-26;Fyzika;1;O;A
+Z076;2026-10-26;Dějepis;1;O;A
+Z076;2026-10-26;Anglický jazyk;1;O;A
+Z076;2026-10-27;Biologie;1;O;A
+Z076;2026-10-27;Český jazyk;1;O;A
+Z076;2026-10-27;Matematika;1;O;A
+Z076;2026-10-27;Fyzika;1;O;A
+Z076;2026-11-02;Základy společenských věd;1;O;A
+Z076;2026-11-02;Fyzika;1;O;A
+Z076;2026-11-02;Dějepis;1;O;A
+Z076;2026-11-02;Anglický jazyk;1;O;A
+Z076;2026-11-06;Anglický jazyk;2;O;A
+Z076;2026-11-06;Český jazyk;1;O;A
+Z076;2026-11-06;Matematika;1;O;A
+Z076;2026-11-09;Základy společenských věd;1;O;A
+Z076;2026-11-09;Fyzika;1;O;A
+Z076;2026-11-09;Dějepis;1;O;A
+Z076;2026-11-09;Anglický jazyk;1;O;A
+Z077;2026-10-13;Biologie;1;O;A
+Z077;2026-10-13;Český jazyk;1;O;A
+Z077;2026-10-13;Matematika;1;O;A
+Z077;2026-10-13;Fyzika;1;O;A
+Z077;2026-11-24;Biologie;1;C;A
+Z077;2026-11-24;Český jazyk;1;C;A
+Z077;2026-11-24;Matematika;1;C;A
+Z077;2026-11-24;Fyzika;1;C;A
+Z078;2026-10-09;Anglický jazyk;2;O;A
+Z078;2026-10-09;Český jazyk;1;O;A
+Z078;2026-10-09;Matematika;1;O;A
+Z078;2026-10-12;Základy společenských věd;1;O;A
+Z078;2026-10-12;Fyzika;1;O;A
+Z078;2026-10-12;Dějepis;1;O;A
+Z078;2026-10-12;Anglický jazyk;1;O;A
+Z078;2026-10-14;Biologie;1;O;A
+Z078;2026-10-14;Dějepis;1;O;A
+Z078;2026-10-14;Matematika;1;O;A
+Z078;2026-10-14;Základy společenských věd;1;O;A
+Z078;2026-11-04;Biologie;1;O;A
+Z078;2026-11-04;Dějepis;1;O;A
+Z078;2026-11-04;Matematika;1;O;A
+Z078;2026-11-04;Základy společenských věd;1;O;A
+Z078;2026-11-05;Anglický jazyk;1;O;A
+Z078;2026-11-05;Český jazyk;2;O;A
+Z078;2026-11-05;Matematika;1;O;A
+Z078;2026-11-06;Anglický jazyk;2;O;A
+Z078;2026-11-06;Český jazyk;1;O;A
+Z078;2026-11-06;Matematika;1;O;A
+Z079;2026-09-08;Biologie;1;O;A
+Z079;2026-09-08;Český jazyk;1;O;A
+Z079;2026-09-08;Matematika;1;O;A
+Z079;2026-09-08;Fyzika;1;O;A
+Z079;2026-09-09;Biologie;1;O;A
+Z079;2026-09-09;Dějepis;1;O;A
+Z079;2026-09-09;Matematika;1;O;A
+Z079;2026-09-09;Základy společenských věd;1;O;A
+Z079;2026-09-10;Anglický jazyk;1;O;A
+Z079;2026-09-10;Český jazyk;2;O;A
+Z079;2026-09-10;Matematika;1;O;A
+Z079;2026-10-05;Základy společenských věd;1;O;A
+Z079;2026-10-05;Fyzika;1;O;A
+Z079;2026-10-05;Dějepis;1;O;A
+Z079;2026-10-05;Anglický jazyk;1;O;A
+Z079;2026-10-06;Biologie;1;O;A
+Z079;2026-10-06;Český jazyk;1;O;A
+Z079;2026-10-06;Matematika;1;O;A
+Z079;2026-10-06;Fyzika;1;O;A
+Z079;2026-10-07;Biologie;1;O;A
+Z079;2026-10-07;Dějepis;1;O;A
+Z079;2026-10-07;Matematika;1;O;A
+Z079;2026-10-07;Základy společenských věd;1;O;A
+Z079;2026-10-27;Biologie;1;O;A
+Z079;2026-10-27;Český jazyk;1;O;A
+Z079;2026-10-27;Matematika;1;O;A
+Z079;2026-10-27;Fyzika;1;O;A
+Z079;2026-11-02;Základy společenských věd;1;O;A
+Z079;2026-11-02;Fyzika;1;O;A
+Z079;2026-11-02;Dějepis;1;O;A
+Z079;2026-11-02;Anglický jazyk;1;O;A
+Z080;2026-09-16;Biologie;1;O;A
+Z080;2026-09-16;Dějepis;1;O;A
+Z080;2026-09-16;Matematika;1;O;A
+Z080;2026-09-16;Základy společenských věd;1;O;A
+Z080;2026-09-17;Anglický jazyk;1;O;A
+Z080;2026-09-17;Český jazyk;2;O;A
+Z080;2026-09-17;Matematika;1;O;A
+Z080;2026-09-18;Anglický jazyk;2;O;A
+Z080;2026-09-18;Český jazyk;1;O;A
+Z080;2026-09-18;Matematika;1;O;A
+Z081;2026-11-25;Biologie;1;C;A
+Z081;2026-11-25;Dějepis;1;C;A
+Z081;2026-11-25;Matematika;1;C;A
+Z081;2026-11-25;Základy společenských věd;1;C;A
+Z082;2026-10-05;Základy společenských věd;1;O;A
+Z082;2026-10-05;Fyzika;1;O;A
+Z082;2026-10-05;Dějepis;1;O;A
+Z082;2026-10-05;Anglický jazyk;1;O;A
+Z082;2026-10-06;Biologie;1;O;A
+Z082;2026-10-06;Český jazyk;1;O;A
+Z082;2026-10-06;Matematika;1;O;A
+Z082;2026-10-06;Fyzika;1;O;A
+Z082;2026-10-07;Biologie;1;O;A
+Z082;2026-10-07;Dějepis;1;O;A
+Z082;2026-10-07;Matematika;1;O;A
+Z082;2026-10-07;Základy společenských věd;1;O;A
+Z082;2026-11-05;Anglický jazyk;1;O;A
+Z082;2026-11-05;Český jazyk;2;O;A
+Z082;2026-11-05;Matematika;1;O;A
+Z082;2026-11-06;Anglický jazyk;2;O;A
+Z082;2026-11-06;Český jazyk;1;O;A
+Z082;2026-11-06;Matematika;1;O;A
+Z082;2026-11-09;Základy společenských věd;1;O;A
+Z082;2026-11-09;Fyzika;1;O;A
+Z082;2026-11-09;Dějepis;1;O;A
+Z082;2026-11-09;Anglický jazyk;1;O;A
+Z082;2026-11-10;Biologie;1;O;A
+Z082;2026-11-10;Český jazyk;1;O;A
+Z082;2026-11-10;Matematika;1;O;A
+Z082;2026-11-10;Fyzika;1;O;A
+Z084;2026-09-03;Anglický jazyk;1;O;A
+Z084;2026-09-03;Český jazyk;2;O;A
+Z084;2026-09-03;Matematika;1;O;A
+Z084;2026-10-01;Anglický jazyk;1;O;A
+Z084;2026-10-01;Český jazyk;2;O;A
+Z084;2026-10-01;Matematika;1;O;A
+Z084;2026-10-02;Anglický jazyk;2;O;A
+Z084;2026-10-02;Český jazyk;1;O;A
+Z084;2026-10-02;Matematika;1;O;A
+Z084;2026-10-05;Základy společenských věd;1;O;A
+Z084;2026-10-05;Fyzika;1;O;A
+Z084;2026-10-05;Dějepis;1;O;A
+Z084;2026-10-05;Anglický jazyk;1;O;A
+Z084;2026-10-06;Biologie;1;O;A
+Z084;2026-10-06;Český jazyk;1;O;A
+Z084;2026-10-06;Matematika;1;O;A
+Z084;2026-10-06;Fyzika;1;O;A
+Z084;2026-11-18;Biologie;1;N;A
+Z084;2026-11-18;Dějepis;1;N;A
+Z084;2026-11-18;Matematika;1;N;A
+Z084;2026-11-18;Základy společenských věd;1;N;A
+Z084;2026-11-19;Anglický jazyk;1;N;A
+Z084;2026-11-19;Český jazyk;2;N;A
+Z084;2026-11-19;Matematika;1;N;A
+Z084;2026-11-20;Anglický jazyk;2;N;A
+Z084;2026-11-20;Český jazyk;1;N;A
+Z084;2026-11-20;Matematika;1;N;A
+Z084;2026-11-23;Základy společenských věd;1;N;A
+Z084;2026-11-23;Fyzika;1;N;A
+Z084;2026-11-23;Dějepis;1;N;A
+Z084;2026-11-23;Anglický jazyk;1;N;A
+Z084;2026-11-24;Biologie;1;N;A
+Z084;2026-11-24;Český jazyk;1;N;A
+Z084;2026-11-24;Matematika;1;N;A
+Z084;2026-11-24;Fyzika;1;N;A
+Z084;2026-11-25;Biologie;1;N;A
+Z084;2026-11-25;Dějepis;1;N;A
+Z084;2026-11-25;Matematika;1;N;A
+Z084;2026-11-25;Základy společenských věd;1;N;A
+Z085;2026-09-30;Biologie;1;O;A
+Z085;2026-09-30;Dějepis;1;O;A
+Z085;2026-09-30;Matematika;1;O;A
+Z085;2026-09-30;Základy společenských věd;1;O;A
+Z085;2026-11-16;Základy společenských věd;1;O;A
+Z085;2026-11-16;Fyzika;1;O;A
+Z085;2026-11-16;Dějepis;1;O;A
+Z085;2026-11-16;Anglický jazyk;1;O;A
+Z086;2026-10-08;Anglický jazyk;1;O;A
+Z086;2026-10-08;Český jazyk;2;O;A
+Z086;2026-10-08;Matematika;1;O;A
+Z086;2026-10-09;Anglický jazyk;2;O;A
+Z086;2026-10-09;Český jazyk;1;O;A
+Z086;2026-10-09;Matematika;1;O;A
+Z086;2026-10-12;Základy společenských věd;1;O;A
+Z086;2026-10-12;Fyzika;1;O;A
+Z086;2026-10-12;Dějepis;1;O;A
+Z086;2026-10-12;Anglický jazyk;1;O;A
+Z086;2026-10-16;Anglický jazyk;2;O;A
+Z086;2026-10-16;Český jazyk;1;O;A
+Z086;2026-10-16;Matematika;1;O;A
+Z086;2026-10-19;Základy společenských věd;1;O;A
+Z086;2026-10-19;Fyzika;1;O;A
+Z086;2026-10-19;Dějepis;1;O;A
+Z086;2026-10-19;Anglický jazyk;1;O;A
+Z086;2026-11-18;Biologie;1;O;A
+Z086;2026-11-18;Dějepis;1;O;A
+Z086;2026-11-18;Matematika;1;O;A
+Z086;2026-11-18;Základy společenských věd;1;O;A
+Z086;2026-11-19;Anglický jazyk;1;O;A
+Z086;2026-11-19;Český jazyk;2;O;A
+Z086;2026-11-19;Matematika;1;O;A
+Z086;2026-11-25;Biologie;1;C;A
+Z086;2026-11-25;Dějepis;1;C;A
+Z086;2026-11-25;Matematika;1;C;A
+Z086;2026-11-25;Základy společenských věd;1;C;A

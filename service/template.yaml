@@ -1,0 +1,124 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Nuharis Skolni agent - sluzba pro formulace od AI. Lambda s verejnou adresou,
+  pocitadlo denni utraty v DynamoDB. NENASAZENO a v AWS neovereno; pred prvnim
+  nasazenim projit s Martinem (viz service/README.md).
+
+Parameters:
+  ModelId:
+    Type: String
+    Description: ID modelu nebo inferencniho profilu v Bedrocku. Prevzit ze zasobniku nuharis-agent.
+  ModelArny:
+    Type: CommaDelimitedList
+    Description: ARN modelu a inferencniho profilu, ktere smi funkce volat. Prevzit z role nuharis-agent-lambda.
+  PovoleneZdroje:
+    Type: String
+    Default: https://www.nuharis.cz,https://nuharis.cz
+    Description: Adresy stranek, ktere smi sluzbu volat, oddelene carkou.
+  DenniStropUsd:
+    Type: String
+    Default: '0.50'
+  CenaVstupUsdZaMilion:
+    Type: String
+    Default: '3.30'
+  CenaVystupUsdZaMilion:
+    Type: String
+    Default: '16.50'
+
+Resources:
+  Pocitadlo:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nuharis-skola-limits
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: den
+          AttributeType: S
+      KeySchema:
+        - AttributeName: den
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: vyprsi
+        Enabled: true
+
+  Logy:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/nuharis-skola-ai
+      RetentionInDays: 30
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: nuharis-skola-lambda
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: jen-model-pocitadlo-logy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Ref ModelArny
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:UpdateItem
+                Resource: !GetAtt Pocitadlo.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub '${Logy.Arn}:*'
+
+  Funkce:
+    Type: AWS::Lambda::Function
+    DependsOn: Logy
+    Properties:
+      FunctionName: nuharis-skola-ai
+      Runtime: nodejs22.x
+      Handler: handler.handler
+      Code: ./
+      Role: !GetAtt Role.Arn
+      Timeout: 30
+      MemorySize: 256
+      Environment:
+        Variables:
+          MODEL_ID: !Ref ModelId
+          TABULKA: !Ref Pocitadlo
+          POVOLENE_ZDROJE: !Ref PovoleneZdroje
+          DENNI_STROP_USD: !Ref DenniStropUsd
+          CENA_VSTUP: !Ref CenaVstupUsdZaMilion
+          CENA_VYSTUP: !Ref CenaVystupUsdZaMilion
+
+  Adresa:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Funkce.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins: !Split [',', !Ref PovoleneZdroje]
+        AllowMethods:
+          - POST
+        AllowHeaders:
+          - content-type
+        MaxAge: 3600
+
+  VerejneVolani:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Funkce
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+
+Outputs:
+  AdresaSluzby:
+    Description: Tuto adresu vlozte v aplikaci do Nastaveni, pole Adresa sluzby v AWS.
+    Value: !GetAtt Adresa.FunctionUrl

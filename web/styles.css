@@ -1,0 +1,158 @@
+/* Nuharis Školní agent. Barvy a písma přebírá z webu nuharis.cz. */
+
+@font-face{font-family:Unbounded;font-style:normal;font-weight:200 900;font-display:swap;src:url(fonts/unbounded-0.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Unbounded;font-style:normal;font-weight:200 900;font-display:swap;src:url(fonts/unbounded-1.woff2) format('woff2');unicode-range:U+0100-017F}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-0.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-1.woff2) format('woff2');unicode-range:U+0100-017F}
+
+:root{
+  --bg:#04060c;
+  --bg2:#0a0f1d;
+  --plocha:#0e1526;
+  --ink:#e8eefc;
+  --dim:#8d9bb8;
+  --sig:#5ef2ff;
+  --vio:#7d5cff;
+  --bad:#ff9a9a;
+  --pozor:#ffd27a;
+  --omluveno:#4d6aa8;
+  --line:rgba(120,160,255,.16);
+  --line2:rgba(120,160,255,.3);
+  --font-display:Unbounded,system-ui,sans-serif;
+  --font-body:Manrope,system-ui,sans-serif;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{font-size:15px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.5;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+a{color:var(--sig)}
+:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+
+/* Rozvržení: vlevo značka a moduly, vpravo práce. */
+.ram{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.bok{background:var(--bg2);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow:auto}
+.znacka{display:flex;gap:10px;align-items:center;padding:0 8px}
+.znacka img{width:34px;height:34px;border-radius:8px}
+.znacka b{font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing:.04em;display:block}
+.znacka span{color:var(--dim);font-size:12.5px}
+.moduly{display:flex;flex-direction:column;gap:2px}
+.moduly button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;color:var(--dim);cursor:pointer}
+.moduly button:hover{color:var(--ink);background:rgba(120,160,255,.07)}
+.moduly button[aria-current=page]{color:var(--ink);background:rgba(94,242,255,.09);box-shadow:inset 2px 0 0 var(--sig)}
+.moduly .pocet{font-size:12px;color:var(--bg);background:var(--sig);border-radius:99px;padding:0 7px;font-weight:700}
+.moduly hr{border:0;border-top:1px solid var(--line);margin:10px 4px;width:auto}
+.bok .pata{margin-top:auto;color:var(--dim);font-size:12px;padding:0 8px}
+
+.hlavni{padding:22px 34px 60px;min-width:0}
+.kdo{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.role{display:inline-flex;border:1px solid var(--line2);border-radius:99px;padding:3px}
+.role button{background:none;border:0;border-radius:99px;padding:5px 14px;color:var(--dim);cursor:pointer}
+.role button[aria-pressed=true]{background:var(--sig);color:var(--bg);font-weight:700}
+.kdo .osoba{display:flex;gap:10px;align-items:center;color:var(--dim);font-size:13.5px}
+
+h1{font-family:var(--font-display);font-weight:500;font-size:22px;line-height:1.25;letter-spacing:-.01em}
+h2{font-size:16px;font-weight:700;margin:30px 0 10px}
+h3{font-size:14px;font-weight:700}
+.uvod{color:var(--dim);max-width:70ch;margin:8px 0 22px}
+.mensi{color:var(--dim);font-size:13px}
+
+select,input[type=text],input[type=date],input[type=number],input[type=url],textarea{background:var(--bg2);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;max-width:100%}
+textarea{width:100%;resize:vertical;line-height:1.55}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+.pole{margin-bottom:14px}
+.radek{display:flex;flex-wrap:wrap;gap:14px}
+.radek>.pole{flex:1 1 180px}
+
+.tl{background:rgba(94,242,255,.06);border:1px solid var(--sig);color:var(--sig);border-radius:99px;padding:6px 16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tl:hover{background:var(--sig);color:var(--bg)}
+.tl.tichy{border-color:var(--line2);color:var(--ink);background:none}
+.tl.tichy:hover{background:rgba(120,160,255,.12);color:var(--ink)}
+.tl.hlavni-akce{background:var(--sig);color:var(--bg)}
+.tl.hlavni-akce:hover{box-shadow:0 0 0 3px rgba(94,242,255,.25)}
+.tl:disabled{opacity:.45;cursor:not-allowed;background:none;color:var(--dim);border-color:var(--line2)}
+.akce{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* Seznam úkolů: závažnost nese barevná hrana, ne ikona. */
+.ukoly{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ukol{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:13px 0 13px 14px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+.ukol.z3{border-left-color:var(--bad)}
+.ukol.z2{border-left-color:var(--pozor)}
+.ukol.z1{border-left-color:var(--omluveno)}
+.ukol p{color:var(--dim);font-size:13.5px}
+.ukol .modul{color:var(--dim);font-size:12.5px}
+.stitek{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:1px 8px;font-size:12.5px;color:var(--dim);white-space:nowrap}
+.stitek.zle{border-color:var(--bad);color:var(--bad)}
+.stitek.pozor{border-color:var(--pozor);color:var(--pozor)}
+.stitek.dobre{border-color:var(--sig);color:var(--sig)}
+
+.zalozky{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.zalozky button{background:none;border:1px solid var(--line2);border-radius:8px;padding:5px 12px;color:var(--dim);cursor:pointer}
+.zalozky button[aria-pressed=true]{border-color:var(--sig);color:var(--ink);background:rgba(94,242,255,.08)}
+
+.tab-obal{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--plocha)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--dim);font-size:12.5px;padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child>td{border-bottom:0}
+td.c,th.c{text-align:right}
+tbody td:first-child{white-space:nowrap}
+tr.klik{cursor:pointer}
+tr.klik:hover>td{background:rgba(120,160,255,.06)}
+tr.otevreny>td{background:rgba(94,242,255,.05)}
+td.zle{color:var(--bad);font-weight:700}
+td.pozor{color:var(--pozor);font-weight:700}
+.detail>td{background:var(--bg2);padding:18px 18px 22px}
+
+/* Docházkový pás: jeden dílek = jeden vyučovací den pololetí, jako řádek třídní knihy. */
+.pas{display:flex;gap:1px;align-items:stretch;height:20px}
+.pas i{width:5px;border-radius:1px;background:rgba(120,160,255,.1)}
+.pas i.po{margin-left:4px}
+.pas i.O{background:var(--omluveno)}
+.pas i.C{background:var(--pozor)}
+.pas i.N{background:var(--bad)}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--dim);font-size:12.5px;margin:10px 2px 0}
+.legenda i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+
+.mira{position:relative;height:8px;background:rgba(120,160,255,.12);border-radius:4px;min-width:140px}
+.mira b{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--omluveno)}
+.mira b.blizi_se{background:var(--pozor)}
+.mira b.prekroceno{background:var(--bad)}
+.mira u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.7}
+
+.dva{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:26px;align-items:start}
+.karta{border:1px solid var(--line);border-radius:12px;background:var(--plocha);padding:18px}
+.udaje{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:13.5px;margin:0}
+.udaje dt{color:var(--dim)}
+.udaje dd{margin:0}
+.poznamka{border-left:3px solid var(--pozor);padding:8px 12px;background:rgba(255,210,122,.06);font-size:13.5px;margin:12px 0;border-radius:0 8px 8px 0}
+.poznamka.zle{border-left-color:var(--bad);background:rgba(255,154,154,.07)}
+.poznamka.info{border-left-color:var(--sig);background:rgba(94,242,255,.05)}
+.text-navrhu{min-height:340px;font-size:14.5px}
+.prazdno{color:var(--dim);padding:26px 0}
+
+.hlaska{position:fixed;right:22px;bottom:22px;max-width:420px;background:var(--plocha);border:1px solid var(--sig);border-radius:10px;padding:12px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:5}
+.hlaska.zle{border-color:var(--bad)}
+
+.tisk{display:none}
+
+@media (max-width:900px){
+  .ram{grid-template-columns:1fr}
+  .bok{position:static;height:auto;padding:14px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}
+  .moduly{flex-direction:row;overflow-x:auto}
+  .moduly button{width:auto;white-space:nowrap}
+  .moduly hr,.bok .pata{display:none}
+  .hlavni{padding:18px 16px 50px}
+  .dva{grid-template-columns:1fr}
+  .ukol{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){
+  .tl,.moduly button{transition:background .15s,color .15s}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .ram{display:none}
+  .tisk{display:block;white-space:pre-wrap;font:12pt/1.5 Georgia,serif;padding:0;margin:0}
+}
