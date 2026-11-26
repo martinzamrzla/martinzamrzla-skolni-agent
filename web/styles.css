@@ -142,6 +142,41 @@ td.pozor{color:var(--pozor);font-weight:700}
 .osoba-volba:hover{border-color:var(--sig);background:rgba(94,242,255,.06)}
 .osoba-volba span{color:var(--dim);font-size:13px}
 
+.uvodni.uzsi{max-width:760px}
+.volby.dve{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.osoba-volba.velka{padding:20px 22px;gap:6px}
+.osoba-volba.velka b{font-size:17px}
+.osoba-volba.velka span{font-size:14px;line-height:1.45}
+.odkaz-skoly{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.odkaz-skoly>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.odkaz-skoly code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;color:var(--sig);overflow-wrap:anywhere}
+a.tl{text-decoration:none;display:inline-block}
+
+.v-panelu .bok .znacka{display:none}
+.v-panelu .bok{padding-top:8px;padding-bottom:8px}
+.v-panelu .hlavni{padding-top:14px}
+
+/* Předvedení: dva panely vedle sebe, každý je samostatně přihlášená aplikace. */
+.predvedeni{display:flex;flex-direction:column;height:100vh}
+.predvedeni header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.predvedeni header .znacka{padding:0}
+.predvedeni ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;flex:1 1 520px;color:var(--dim);font-size:13.5px;counter-reset:krok}
+.predvedeni ol li{counter-increment:krok;max-width:34ch}
+.predvedeni ol li::before{content:counter(krok) ". ";color:var(--sig);font-weight:700}
+.predvedeni ol b{color:var(--ink);font-weight:600}
+.panely{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0}
+.panel{display:flex;flex-direction:column;min-width:0;min-height:0}
+.panel+.panel{border-left:2px solid var(--sig)}
+.panel h2{margin:0;padding:8px 16px;font-size:13.5px;font-weight:600;color:var(--dim);background:var(--bg2);border-bottom:1px solid var(--line)}
+.panel h2 b{color:var(--ink)}
+.panel iframe{flex:1;width:100%;border:0;background:var(--bg)}
+@media (max-width:1000px){
+  .predvedeni{height:auto}
+  .panely{grid-template-columns:1fr}
+  .panel+.panel{border-left:0;border-top:2px solid var(--sig)}
+  .panel iframe{height:78vh;flex:none}
+}
+
 /* Stav spojení: tečka svítí, když změny od kolegů chodí průběžně. */
 .spojeni i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-right:7px}
 .spojeni.ok i{background:var(--sig);box-shadow:0 0 0 3px rgba(94,242,255,.18)}

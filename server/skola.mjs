@@ -13,9 +13,11 @@ import { zkontrolujNavrh } from '../web/core/kontrola.js';
 import { UKAZKA } from '../web/data/ukazka.js';
 
 export class Chyba extends Error {
-  constructor(stav, zprava) {
+  // duvod: krátké označení pro aplikaci, když má na chybu zareagovat jinak než hláškou.
+  constructor(stav, zprava, duvod) {
     super(zprava);
     this.stav = stav;
+    this.duvod = duvod;
   }
 }
 

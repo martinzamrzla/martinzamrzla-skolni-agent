@@ -16,10 +16,12 @@ Zásobník CloudFormation `nuharis-skola`, region eu-central-1. Šablona je v `d
 
 Nastavení ukázky:
 
-- **Ukázkový režim** se smyšlenou školou; přihlašuje se výběrem osoby bez hesla. Adresu může otevřít kdokoli, kdo ji zná.
-- **Vlastní data nahrát nejde** (`VEREJNA_UKAZKA=1`). Vedení může ukázku vrátit do výchozího stavu.
-- **AI je zapnutá**: server volá Bedrock přímo. **Denní strop útraty za AI je 9,50 USD**; nad něj server model nezavolá a návrhy zůstanou ze šablon. Jedna osoba smí AI zavolat nejvýš třicetkrát za hodinu.
-- Server, disk, pevná adresa a CloudFront stojí řádově půl dolaru denně nezávisle na používání. Se stropem AI to dává nejvýš asi 10 USD za den. Přesné částky ukáže vyúčtování AWS.
+- **Ukázkový režim** se smyšlenou školou; přihlašuje se výběrem osoby bez hesla.
+- **Každý návštěvník má vlastní kopii školy** (`PISKOVISTE=1`). Kopie žije v paměti serveru, má kód v adrese (`?skola=…`) a po hodině bez použití se smaže. Kdo dostane odkaz s kódem, pracuje ve stejné škole; tak jde ukázat spolupráci na dvou počítačích. Najednou může existovat nejvýš 40 kopií.
+- **Předvedení** na adrese `/predvedeni.html`: učitelka a ředitelka vedle sebe na jedné obrazovce.
+- **Vlastní data nahrát nejde** (`VEREJNA_UKAZKA=1`).
+- **AI je zapnutá**: server volá Bedrock přímo. **Denní strop útraty za AI je 3 USD** dohromady za všechny návštěvníky; nad něj server model nezavolá a návrhy zůstanou ze šablon. Jedna osoba smí AI zavolat nejvýš třicetkrát za hodinu.
+- Server, disk, pevná adresa a CloudFront stojí řádově půl dolaru denně nezávisle na používání. Přesné částky ukáže vyúčtování AWS.
 
 Aktualizace na novou verzi z repozitáře (přes Systems Manager, příkaz na serveru):
 
@@ -30,7 +32,7 @@ sudo skolni-agent-aktualizuj
 Co je u ukázky jinak, než musí být u skutečné školy:
 
 - Mezi CloudFrontem a serverem jde provoz nešifrovaně (HTTP). Pro smyšlená data to stačí; se skutečnými daty musí být šifrovaný i tento úsek (vlastní doména a certifikát na serveru, nebo soukromé propojení).
-- Kdokoli se může přihlásit jako kdokoli. Skutečná škola poběží v režimu `skola` s hesly a ve vlastní instalaci.
+- Kdokoli si může založit kopii školy a přihlásit se v ní jako kdokoli. Skutečná škola poběží v režimu `skola` s hesly a ve vlastní instalaci.
 - Disk se nezálohuje.
 
 ## Co server potřebuje
@@ -53,6 +55,7 @@ Co je u ukázky jinak, než musí být u skutečné školy:
 | `AI_STROP_USD` | denní strop útraty za AI v USD, výchozí 1 |
 | `AI_ADRESA`, `AI_ZDROJ` | místo `AI_MODEL`: samostatná služba z adresáře `service/` |
 | `VEREJNA_UKAZKA` | `1` = do ukázky nejde nahrát vlastní data |
+| `PISKOVISTE` | `1` = každý návštěvník ukázky dostane vlastní kopii školy v paměti |
 
 **Ukázkový režim nikdy nenasazujte se skutečnými daty:** přihlásit se v něm může kdokoli jako kdokoli.
 
@@ -87,4 +90,4 @@ Další nahrání dat už dělá vedení v aplikaci (Nastavení).
 
 ## Skutečná škola
 
-Stejná šablona, jiné nastavení: `REZIM=skola`, bez `VEREJNA_UKAZKA`, vlastní doména s certifikátem a zálohy disku. Každá škola dostane vlastní zásobník, tedy vlastní server i databázi. Šablona to zatím jako volbu nenabízí; je potřeba ji o tyto věci rozšířit.
+Stejná šablona, jiné nastavení: `REZIM=skola`, bez `VEREJNA_UKAZKA` a `PISKOVISTE`, vlastní doména s certifikátem a zálohy disku. Každá škola dostane vlastní zásobník, tedy vlastní server i databázi. Šablona to zatím jako volbu nenabízí; je potřeba ji o tyto věci rozšířit.

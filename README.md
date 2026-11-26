@@ -2,7 +2,7 @@
 
 Administrativní agent pro učitele, zástupce a ředitele střední školy. Projde docházku, známky a termíny, vybere, co potřebuje zásah člověka, a připraví k tomu návrh textu. Člověk návrh upraví a schválí. Nic neodchází samo.
 
-Veřejná ukázka: https://d2os3egw35uvqg.cloudfront.net (smyšlená škola, přihlášení výběrem osoby).
+Veřejná ukázka: https://d2os3egw35uvqg.cloudfront.net (smyšlená škola; každý návštěvník dostane vlastní kopii). Předvedení s učitelkou a ředitelkou vedle sebe: https://d2os3egw35uvqg.cloudfront.net/predvedeni.html
 
 Verze 0.2 je sdílený program pro celou školu: každý se přihlásí pod sebou, všichni pracují nad stejnými daty a změna jednoho je u ostatních vidět hned, bez obnovení stránky.
 
@@ -12,11 +12,11 @@ Potřebujete Node.js 22.13 nebo novější. Bez AI se žádné balíčky neinsta
 
 ```
 npm start            # ukázkový režim na http://localhost:8080
-npm test             # 55 testů: pravidla, server, oprávnění, souběh, účty, strop AI
+npm test             # 59 testů: pravidla, server, oprávnění, souběh, účty, strop AI, veřejná ukázka
 npm run zatez        # 50 učitelů, 2 zástupci a ředitelka naráz
 ```
 
-V ukázkovém režimu běží smyšlené gymnázium a přihlašuje se výběrem osoby bez hesla. Otevřete aplikaci ve dvou oknech, v jednom jako učitelka a ve druhém jako ředitelka: návrh, který učitelka připraví, ředitelce hned naskočí ke schválení.
+V ukázkovém režimu běží smyšlené gymnázium a přihlašuje se výběrem osoby bez hesla. Otevřete aplikaci ve dvou kartách, v jedné jako učitelka a ve druhé jako ředitelka: návrh, který učitelka připraví, ředitelce hned naskočí ke schválení. Obě vedle sebe na jedné obrazovce ukáže `/predvedeni.html`.
 
 Ostrý režim s hesly a nasazení popisuje `docs/nasazeni.md`.
 
@@ -61,9 +61,9 @@ docs/           nasazení, zdroje pravidel, formát dat, ochrana dat
 
 ## Ověřeno
 
-- 55 testů včetně oprávnění, souběžných úprav, trvalosti po restartu, přihlašování a denního stropu AI.
+- 59 testů včetně oprávnění, souběžných úprav, trvalosti po restartu, přihlašování, denního stropu AI a oddělení návštěvníků ukázky.
 - Zátěžová zkouška: 53 lidí přihlášených současně nad školou s 560 žáky; 50 návrhů založených ve stejnou chvíli, 150 úprav a souběžné schvalování bez jediné chyby a bez dvojího schválení. Čísla vypíše `npm run zatez`.
-- Průchod ve třech prohlížečích najednou (učitelka, ředitelka, zástupce), 56 kontrol: `tools/prochazka.py`.
+- Průchod v prohlížeči (předvedení ve dvou panelech, pak učitelka, ředitelka a zástupce ve třech oknech), 73 kontrol: `tools/prochazka.py`.
 
 ## Co verze 0.2 neumí
 

@@ -403,3 +403,97 @@ test('veřejná ukázka: vlastní data nenahraje ani vedení', async () => {
   assert.equal((await reditelka.post('/api/data', { soubory: UKAZKA })).stav, 403);
   assert.equal((await reditelka.post('/api/ukazka/obnov')).stav, 200);
 });
+
+// ---- veřejná ukázka: každý návštěvník má vlastní kopii školy ----
+
+async function navstevnik(beh, osoba, skola) {
+  const kod = skola ?? (await new Klient(beh.adresa).post('/api/piskoviste')).telo.kod;
+  const k = await prihlas(beh.adresa, { osoba, skola: kod, bezCookie: true });
+  return k;
+}
+
+test('veřejná ukázka: dva návštěvníci si navzájem nevidí práci', async () => {
+  const beh = await server({ piskoviste: true, bezNahravani: true });
+  const bezKodu = new Klient(beh.adresa);
+  assert.deepEqual((await bezKodu.get('/api/verejne')).telo, { rezim: 'ukazka', piskoviste: true, zalozit: true });
+  assert.equal((await bezKodu.post('/api/prihlaseni', { osoba: 'U03' })).stav, 400);
+  assert.equal((await bezKodu.get('/api/verejne?skola=NEEXISTUJE')).stav, 404);
+
+  const ucitelkaA = await navstevnik(beh, 'U03');
+  const reditelkaA = await navstevnik(beh, 'U01', ucitelkaA.skola);
+  const reditelkaB = await navstevnik(beh, 'U01');
+  assert.notEqual(ucitelkaA.skola, reditelkaB.skola);
+  assert.match(ucitelkaA.skola, /^[A-Z2-9]{8}$/);
+  assert.equal(ucitelkaA.cookie, '', 'ukázka nepoužívá cookie');
+  assert.equal(beh.prostory.size, 2);
+
+  await Promise.all([reditelkaA.poslouchej(), reditelkaB.poslouchej()]);
+  const skolaA = beh.prostory.get(ucitelkaA.skola).skola;
+  const v = skolaA.vypocet();
+  const zak = skolaA.data.zaci.find((z) => z.trida === '2.B' && v.souhrny.get(z.kod).navrh?.druh === 'dutka_rs').kod;
+  const { navrh } = (await ucitelkaA.post('/api/navrhy', { druh: 'opatreni', zak })).telo;
+
+  // Ředitelka ve stejné škole návrh dostane, ředitelka v cizí kopii ne.
+  await reditelkaA.cekej((u) => u.typ === 'fronta' && u.navrh === navrh.id);
+  await cekejMs(100);
+  assert.equal(reditelkaB.udalosti.filter((u) => u.typ === 'fronta').length, 0);
+  assert.equal((await reditelkaA.get('/api/fronta')).telo.navrhy.length, 1);
+  assert.equal((await reditelkaB.get('/api/fronta')).telo.navrhy.length, 0);
+  // Počet přihlášených se počítá za každou školu zvlášť.
+  assert.equal((await reditelkaB.cekej((u) => u.typ === 'pritomni')).pocet, 1);
+
+  // Klíč jedné školy v jiné neplatí.
+  const cizi = Object.assign(new Klient(beh.adresa), { klic: ucitelkaA.klic, skola: reditelkaB.skola });
+  assert.equal((await cizi.get('/api/fronta')).stav, 401);
+  // Vrácení do výchozího stavu se týká jen vlastní kopie.
+  assert.equal((await reditelkaB.post('/api/ukazka/obnov')).stav, 200);
+  assert.equal((await reditelkaA.get('/api/fronta')).telo.navrhy.length, 1);
+  for (const k of [ucitelkaA, reditelkaA, reditelkaB]) await k.zavri();
+});
+
+test('veřejná ukázka: dvě osoby v jednom prohlížeči se nepletou', async () => {
+  const beh = await server({ piskoviste: true });
+  const ucitelka = await navstevnik(beh, 'U03');
+  const reditelka = await navstevnik(beh, 'U01', ucitelka.skola);
+  // Každá karta má svůj klíč; přihlášení jedné nepřepíše druhou.
+  assert.equal((await ucitelka.get('/api/ja')).telo.ja.kod, 'U03');
+  assert.equal((await reditelka.get('/api/ja')).telo.ja.kod, 'U01');
+  await ucitelka.post('/api/odhlaseni');
+  assert.equal((await ucitelka.get('/api/ja')).stav, 401);
+  assert.equal((await reditelka.get('/api/ja')).stav, 200);
+});
+
+test('veřejná ukázka: nepoužívaná kopie zanikne a počet kopií je omezený', async () => {
+  const beh = await server({ piskoviste: true, maxPiskovist: 2, necinnostMs: 150 });
+  const prvni = await navstevnik(beh, 'U03');
+  await prvni.poslouchej();
+  const druhy = await navstevnik(beh, 'U03');
+  // Obě kopie jsou čerstvé, třetí se nevejde.
+  const plno = await new Klient(beh.adresa).post('/api/piskoviste');
+  assert.equal(plno.stav, 503);
+  await cekejMs(250);
+  // Po době nečinnosti místo uvolní; stará kopie i její klíč přestanou platit.
+  assert.equal((await new Klient(beh.adresa).post('/api/piskoviste')).stav, 201);
+  const po = await prvni.get('/api/ja');
+  assert.equal(po.stav, 404);
+  assert.equal(po.telo.duvod, 'skola');
+  assert.equal((await druhy.get('/api/ja')).stav, 404);
+  assert.equal(beh.prostory.size, 1);
+  await prvni.zavri();
+});
+
+test('ostrý režim klíč v hlavičce nepřijímá a kopie škol nezakládá', async () => {
+  const beh = await server({ rezim: 'skola' });
+  beh.skola.u.nahradSoubory(UKAZKA);
+  beh.skola.nactiData();
+  await beh.ucty.nastavHeslo('horakova', 'U03', 'prvni-heslo-od-spravce', false);
+  const k = new Klient(beh.adresa);
+  const r = await k.post('/api/prihlaseni', { login: 'horakova', heslo: 'prvni-heslo-od-spravce', bezCookie: true });
+  assert.equal(r.telo.klic, undefined);
+  assert.match(k.cookie, /^sa_relace=/);
+  const klic = k.cookie.split('=')[1];
+  const hlavickou = Object.assign(new Klient(beh.adresa), { klic });
+  assert.equal((await hlavickou.get('/api/ja')).stav, 401);
+  assert.equal((await new Klient(beh.adresa).post('/api/piskoviste')).stav, 404);
+  await assert.rejects(() => spust({ rezim: 'skola', piskoviste: true }), /jen v ukázkovém režimu/);
+});

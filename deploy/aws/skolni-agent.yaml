@@ -21,7 +21,7 @@ Parameters:
     Description: ARN inferencniho profilu a modelu, ktere smi server volat.
   DenniStropUsd:
     Type: String
-    Default: '9.50'
+    Default: '3.00'
     Description: Denni strop utraty za AI v USD. Server nad nej model nezavola.
   RepoUrl:
     Type: String
@@ -139,6 +139,7 @@ Resources:
           Environment=PORT=8080
           Environment=REZIM=ukazka
           Environment=VEREJNA_UKAZKA=1
+          Environment=PISKOVISTE=1
           Environment=DATA=/var/lib/skolni-agent/ukazka.sqlite
           Environment=BEZPECNE_COOKIE=1
           Environment=AWS_REGION=${AWS::Region}

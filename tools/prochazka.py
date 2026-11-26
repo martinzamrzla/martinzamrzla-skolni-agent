@@ -2,7 +2,7 @@
 Ověřuje hlavně to, že změna jednoho je u druhého vidět bez obnovení stránky.
 
     node tools/zkusebni-ai.mjs 8124 &
-    PORT=8123 DATA=:memory: AI_ADRESA=http://localhost:8124/ai npm start &
+    PORT=8123 DATA=:memory: PISKOVISTE=1 AI_ADRESA=http://localhost:8124/ai npm start &
     python3 tools/prochazka.py http://localhost:8123 /tmp/snimky
 """
 import re
@@ -58,23 +58,62 @@ def vedle_sebe(cesta, leva, prava):
 with sync_playwright() as p:
     prohlizec = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
 
-    def okno(sirka=1180, vyska=860):
+    def okno(sirka=1180, vyska=860, cesta=""):
         kontext = prohlizec.new_context(viewport={"width": sirka, "height": vyska}, locale="cs-CZ")
         kontext.grant_permissions(["clipboard-read", "clipboard-write"])
         s = kontext.new_page()
         # Odpověď 401 před přihlášením a 409 při souběžné úpravě jsou očekávané; jiné chyby v konzoli ne.
         s.on("console", lambda m: chyby.append(m.text) if m.type == "error" and "401" not in m.text and "409" not in m.text else None)
         s.on("pageerror", lambda e: chyby.append(str(e)))
-        s.goto(adresa)
+        s.goto(adresa + cesta)
         s.wait_for_selector("h1")
         return s
 
-    u = okno()  # učitelka
-    r = okno()  # ředitelka
-    z = okno()  # zástupce
+    # 0. Předvedení: učitelka a ředitelka vedle sebe na jedné obrazovce
+    d = okno(1440, 900)
+    over(d.locator("h1").inner_text() == "Školní agent: ukázka", "veřejná ukázka začíná úvodní obrazovkou")
+    d.screenshot(path=f"{snimky}/00-uvod.png")
+    d.get_by_role("button", name="Spustit předvedení").click()
+    d.wait_for_url("**/predvedeni.html?skola=*")
+    levy = d.frame_locator("#levy")
+    pravy = d.frame_locator("#pravy")
+    ceka(d.locator("#popis-levy"), "levý panel patří třídní učitelce", text="Mgr. Jana Horáková, třídní učitelka 2.B")
+    ceka(d.locator("#popis-pravy"), "pravý panel patří ředitelce", text="Mgr. Alena Kovářová, ředitelka školy")
+    ceka(levy.locator(".ukol"), "učitelka je v panelu přihlášena sama", pocet=10)
+    ceka(pravy.locator(".ukol"), "ředitelka je v panelu přihlášena sama", pocet=4)
+    ceka(levy.locator(".spojeni"), "oba panely jsou ve stejné škole", text="Právě přihlášeno: 2")
+    over(levy.get_by_role("button", name="Přepnout osobu").count() == 0, "v panelu se osoba nepřepíná")
+    levy.locator(".ukol", has_text="neomluvené hodiny 11").get_by_role("button").click()
+    hodnota(levy.locator("#text-navrhu"), "důtka ředitele školy", "vlevo vznikl návrh důtky")
+    ceka(pravy.locator(".hlaska"), "vpravo naskočilo oznámení o novém návrhu", text="Nový návrh ke schválení")
+    ceka(pravy.locator(".moduly .pocet").nth(1), "vpravo naskočil počet Ke schválení", text="1")
+    d.screenshot(path=f"{snimky}/00-predvedeni.png")
+    pravy.locator(".ukol", has_text="neomluvené hodiny 11").get_by_role("button", name="Otevřít návrh").click()
+    pravy.get_by_role("button", name="Schválit").click()
+    ceka(levy.locator(".stitek.dobre", has_text="Schváleno"), "vlevo se návrh sám přepnul na Schváleno")
+    d.screenshot(path=f"{snimky}/00-predvedeni-schvaleno.png")
+    # Jiný návštěvník má vlastní kopii školy a z té první nic nevidí.
+    d2 = okno()
+    d2.get_by_role("button", name="Projít si agenta v jedné roli").click()
+    d2.wait_for_url("**/?skola=*")
+    over(d2.url.split("skola=")[1] != d.url.split("skola=")[1], "druhý návštěvník dostal jinou školu")
+    d2.get_by_role("button", name="Mgr. Alena Kovářová").click()
+    d2.wait_for_selector(".ukol")
+    over(d2.locator(".ukol").count() == 4 and d2.locator(".moduly .pocet").count() == 1, "v jeho škole žádný cizí návrh není")
+    d.get_by_role("button", name="Začít znovu").click()
+    d.wait_for_url(lambda adr: "skola=" in adr and adr.split("skola=")[1] != "")
+    ceka(d.frame_locator("#levy").locator(".ukol"), "Začít znovu založí čistou školu", pocet=10)
 
-    # 1. Přihlášení výběrem osoby (ukázkový režim)
-    over(u.locator("h1").inner_text() == "Kdo se přihlašuje?", "úvodní obrazovka nabízí osoby")
+    # 1. Tři lidé ve stejné škole: odkaz s kódem školy
+    u = okno()  # učitelka
+    u.get_by_role("button", name="Projít si agenta v jedné roli").click()
+    u.wait_for_url("**/?skola=*")
+    u.wait_for_selector(".osoba-volba")
+    kod = u.url.split("skola=")[1]
+    over(kod in u.locator(".odkaz-skoly code").inner_text(), "přihlašovací obrazovka ukazuje odkaz pro kolegu")
+    r = okno(cesta=f"/?skola={kod}")  # ředitelka
+    z = okno(cesta=f"/?skola={kod}")  # zástupce
+    over(u.locator("h1").inner_text() == "Kdo se přihlašuje?", "po založení školy se vybírá osoba")
     over(u.locator(".osoba-volba").count() == 8, "ukázka má 8 osob")
     u.screenshot(path=f"{snimky}/01-prihlaseni.png")
     u.get_by_role("button", name="Mgr. Jana Horáková").click()
@@ -221,6 +260,18 @@ with sync_playwright() as p:
     ceka(u.locator("h1"), "po odhlášení je zpět úvodní obrazovka", text="Kdo se přihlašuje?")
     ceka(r.locator(".spojeni"), "ředitelka vidí, že jeden odešel", text="Právě přihlášeno: 2")
 
+    # 12b. Dvě karty téhož prohlížeče mohou být dvě různé osoby
+    karta = r.context.new_page()
+    karta.goto(f"{adresa}/?skola={kod}")
+    karta.get_by_role("button", name="Mgr. Lucie Sedláčková").click()
+    karta.wait_for_selector(".kdo")
+    r.get_by_role("button", name="Co čeká na vás").click()
+    over("Mgr. Alena Kovářová" in r.locator(".kdo").inner_text() and "Mgr. Lucie Sedláčková" in karta.locator(".kdo").inner_text(), "dvě karty jednoho prohlížeče jsou dvě osoby")
+    r.reload()
+    r.wait_for_selector(".kdo")
+    over("Mgr. Alena Kovářová" in r.locator(".kdo").inner_text(), "po novém načtení zůstává první karta ředitelkou")
+    karta.close()
+
     # 13. Učitel bez třídy vidí jen svůj předmět
     u.get_by_role("button", name="Mgr. Eva Marková").click()
     u.wait_for_selector(".kdo")
@@ -233,6 +284,8 @@ with sync_playwright() as p:
     m = okno(390, 800)
     presah = m.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     over(presah <= 0, f"na telefonu úvodní stránka nepřetéká (přesah {presah}px)")
+    m.get_by_role("button", name="Projít si agenta v jedné roli").click()
+    m.wait_for_url("**/?skola=*")
     m.get_by_role("button", name="Mgr. Lucie Sedláčková").click()
     m.wait_for_selector(".kdo")
     presah = m.evaluate("document.documentElement.scrollWidth - window.innerWidth")

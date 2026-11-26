@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nuharis Školní agent: učitelka a ředitelka vedle sebe</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="predvedeni">
+<header>
+  <div class="znacka"><img src="logo.png" alt=""><div><b>NUHARIS</b><span>Školní agent, předvedení</span></div></div>
+  <ol>
+    <li><b>Vlevo</b> u prvního úkolu zvolte Připravit oznámení.</li>
+    <li><b>Vpravo</b> ředitelce naskočí návrh v Ke schválení. Otevřete ho a schvalte.</li>
+    <li><b>Vlevo</b> se návrh sám přepne na Schváleno.</li>
+  </ol>
+  <div class="akce">
+    <button class="tl tichy maly" id="odkaz">Odkaz pro kolegu</button>
+    <button class="tl tichy maly" id="znovu">Začít znovu</button>
+  </div>
+</header>
+<div class="panely">
+  <section class="panel"><h2 id="popis-levy">Učitelka</h2><iframe id="levy" title="Učitelka"></iframe></section>
+  <section class="panel"><h2 id="popis-pravy">Ředitelka</h2><iframe id="pravy" title="Ředitelka"></iframe></section>
+</div>
+<script type="module" src="predvedeni.js"></script>
+</body>
+</html>

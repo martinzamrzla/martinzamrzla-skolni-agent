@@ -14,6 +14,31 @@ const koren = document.getElementById('aplikace');
 // Ve vloženém náhledu (rámec jiné stránky) prohlížeč tisk nepovolí; tlačítko se tam neukazuje.
 const V_RAMCI = window.self !== window.top;
 
+// Veřejná ukázka: kód vlastní kopie školy je v adrese (?skola=…). Panel předvedení
+// má v adrese i osobu (?predvedeni=U03) a přihlásí se za ni sám.
+const ADRESA = new URLSearchParams(location.search);
+const KOD_SKOLY = ADRESA.get('skola') ?? '';
+const PREDVEDENI = ADRESA.get('predvedeni') ?? '';
+// V ukázce drží přihlášení karta prohlížeče, ne cookie: dvě karty tak mohou být dvě osoby.
+const MISTO_KLICE = `sa-relace:${KOD_SKOLY}:${PREDVEDENI}`;
+let klicRelace = '';
+try {
+  klicRelace = sessionStorage.getItem(MISTO_KLICE) ?? '';
+} catch {
+  /* bez úložiště karty platí klíč jen do obnovení stránky */
+}
+// V panelu předvedení se šetří místem: značka je už v záhlaví stránky nad panely.
+if (PREDVEDENI) document.body.classList.add('v-panelu');
+function ulozKlic(klic) {
+  klicRelace = klic;
+  try {
+    if (klic) sessionStorage.setItem(MISTO_KLICE, klic);
+    else sessionStorage.removeItem(MISTO_KLICE);
+  } catch {
+    /* viz výše */
+  }
+}
+
 const S = {
   obrazovka: 'nacitani', // nacitani | prihlaseni | heslo | aplikace
   verejne: null,
@@ -53,13 +78,18 @@ async function api(metoda, cesta, telo) {
   const odpoved = await fetch(cesta, {
     method: metoda,
     credentials: 'same-origin',
-    headers: metoda === 'GET' ? {} : { 'content-type': 'application/json', 'x-skolni-agent': '1' },
+    headers: {
+      ...(metoda === 'GET' ? {} : { 'content-type': 'application/json', 'x-skolni-agent': '1' }),
+      ...(KOD_SKOLY ? { 'x-skola': KOD_SKOLY } : {}),
+      ...(klicRelace ? { 'x-relace': klicRelace } : {}),
+    },
     body: metoda === 'GET' ? undefined : JSON.stringify(telo ?? {}),
   });
   const data = await odpoved.json().catch(() => ({}));
   if (!odpoved.ok) {
     const chyba = new Error(data.chyba || `Server odpověděl chybou ${odpoved.status}.`);
     chyba.stav = odpoved.status;
+    chyba.duvod = data.duvod;
     throw chyba;
   }
   return data;
@@ -75,7 +105,7 @@ function zapis(prace) {
 
 async function nactiJa() {
   const d = await api('GET', '/api/ja');
-  Object.assign(S, { ja: d.ja, login: d.login, rezim: d.rezim, ai: d.ai, prazdna: d.prazdna, nahravani: d.nahravani, nastaveni: d.nastaveni, musiZmenit: d.musiZmenit });
+  Object.assign(S, { ja: d.ja, login: d.login, rezim: d.rezim, ai: d.ai, prazdna: d.prazdna, nahravani: d.nahravani, piskoviste: d.piskoviste, nastaveni: d.nastaveni, musiZmenit: d.musiZmenit });
   S.verze += 1;
 }
 async function nactiData() {
@@ -93,13 +123,14 @@ async function nactiFrontu() {
 let proud = null;
 function pripojUdalosti() {
   proud?.close();
-  proud = new EventSource('/api/udalosti');
+  // K proudu událostí prohlížeč neumí přidat hlavičky, proto jde klíč karty v adrese.
+  proud = new EventSource(klicRelace ? `/api/udalosti?skola=${encodeURIComponent(KOD_SKOLY)}&relace=${encodeURIComponent(klicRelace)}` : '/api/udalosti');
   const priUdalosti = (typ, prace) =>
     proud.addEventListener(typ, async (u) => {
       try {
         await prace(JSON.parse(u.data));
       } catch (chyba) {
-        if (chyba.stav === 401) return naPrihlaseni();
+        if (odhlasen(chyba)) return naPrihlaseni();
       }
       return vykresli();
     });
@@ -114,7 +145,7 @@ function pripojUdalosti() {
     try {
       await api('GET', '/api/ja');
     } catch (chyba) {
-      if (chyba.stav === 401) naPrihlaseni();
+      if (odhlasen(chyba)) naPrihlaseni();
     }
   };
   // Po (znovu)připojení server řekne aktuální verze; co uteklo, se dočte.
@@ -133,20 +164,41 @@ function pripojUdalosti() {
   });
 }
 
+// Přihlášení přestalo platit, nebo ukázková kopie školy mezitím zanikla.
+const odhlasen = (chyba) => chyba.stav === 401 || chyba.duvod === 'skola';
+
 async function naPrihlaseni() {
   proud?.close();
   proud = null;
   S.ja = null;
-  S.verejne = await api('GET', '/api/verejne');
-  S.obrazovka = 'prihlaseni';
+  try {
+    S.verejne = await api('GET', `/api/verejne${KOD_SKOLY ? `?skola=${encodeURIComponent(KOD_SKOLY)}` : ''}`);
+  } catch (chyba) {
+    if (chyba.duvod !== 'skola') throw chyba;
+    // Kopie školy z adresy už neexistuje: nabídnout založení nové.
+    S.verejne = { rezim: 'ukazka', piskoviste: true, zalozit: true, vyprselo: true };
+  }
+  S.obrazovka = S.verejne.zalozit ? 'uvod' : 'prihlaseni';
   vykresli();
+}
+
+async function prihlasOsobu(osoba) {
+  const r = await api('POST', '/api/prihlaseni', { osoba, skola: KOD_SKOLY, bezCookie: true });
+  ulozKlic(r.klic);
 }
 
 async function start() {
   try {
     await nactiJa();
-  } catch {
-    return naPrihlaseni();
+  } catch (chyba) {
+    if (!PREDVEDENI || chyba.duvod === 'skola') return naPrihlaseni();
+    // Panel předvedení se za svou osobu přihlásí sám.
+    try {
+      await prihlasOsobu(PREDVEDENI);
+      await nactiJa();
+    } catch {
+      return naPrihlaseni();
+    }
   }
   if (S.musiZmenit) {
     S.obrazovka = 'heslo';
@@ -259,11 +311,23 @@ function vykresli() {
   window.scrollTo(0, posun);
 }
 
+const odkazSkoly = () => `${location.origin}/?skola=${encodeURIComponent(KOD_SKOLY)}`;
 const znacka = '<div class="znacka"><img src="logo.png" alt=""><div><b>NUHARIS</b><span>Školní agent</span></div></div>';
 const hlaskaHtml = () => (S.hlaska ? `<div class="hlaska ${S.hlaska.zle ? 'zle' : ''}" role="status">${e(S.hlaska.text)}</div>` : '');
 
 const OBRAZOVKY = {
   nacitani: () => `<div class="uvodni">${znacka}<p class="mensi">Načítám…</p></div>`,
+
+  uvod: () => `<div class="uvodni uzsi">${znacka}
+    <h1>Školní agent: ukázka</h1>
+    <p class="uvod">Agent projde docházku, známky a termíny smyšleného gymnázia, vybere, co potřebuje zásah člověka, a připraví k tomu návrh textu. Učitel návrh upraví, ředitel schválí. Co jeden udělá, druhý vidí hned.</p>
+    ${S.verejne.vyprselo ? '<div class="poznamka">Vaše předchozí ukázková škola se po hodině bez použití smazala. Založte si novou.</div>' : ''}
+    <div class="volby dve">
+      <button class="osoba-volba velka" data-akce="zaloz-skolu" data-kam="predvedeni"><b>Spustit předvedení</b><span>Učitelka a ředitelka vedle sebe na jedné obrazovce, s krátkým návodem.</span></button>
+      <button class="osoba-volba velka" data-akce="zaloz-skolu" data-kam="sam"><b>Projít si agenta v jedné roli</b><span>Vyberete si učitele, zástupce nebo ředitele a projdete všechny moduly.</span></button>
+    </div>
+    <p class="mensi" style="margin-top:22px">Dostanete vlastní kopii smyšlené školy, do které vám nikdo cizí nevidí. Po hodině bez použití se smaže. Všechna jména jsou vymyšlená.</p>
+  </div>${hlaskaHtml()}`,
 
   prihlaseni() {
     const v = S.verejne;
@@ -273,7 +337,9 @@ const OBRAZOVKY = {
       const ucitele = v.osoby.filter((o) => !o.funkce);
       return `<div class="uvodni">${znacka}
         <h1>Kdo se přihlašuje?</h1>
-        <p class="uvod">Ukázkový režim: ${e(v.skola)}, přihlášení bez hesla. Otevřete aplikaci ve dvou oknech, v jednom jako učitel a ve druhém jako ředitel. Co jeden udělá, druhý hned uvidí.</p>
+        <p class="uvod">Ukázkový režim: ${e(v.skola)}, přihlášení bez hesla. Otevřete aplikaci ve dvou kartách, v jedné jako učitel a ve druhé jako ředitel. Co jeden udělá, druhý hned uvidí.</p>
+        ${KOD_SKOLY ? `<div class="karta odkaz-skoly"><div><b>Odkaz na tuto školu</b><span class="mensi">Kdo ho otevře, třeba kolega na jiném počítači, pracuje ve stejné škole jako vy.</span><code>${e(odkazSkoly())}</code></div>
+          <div class="akce"><button class="tl" data-akce="kopiruj-odkaz">Zkopírovat odkaz</button><a class="tl tichy" href="/predvedeni.html?skola=${encodeURIComponent(KOD_SKOLY)}">Předvedení ve dvou panelech</a></div></div>` : ''}
         <h2>Vedení školy</h2><div class="volby">${vedeni.map(tlacitko).join('')}</div>
         <h2>Učitelé</h2><div class="volby">${ucitele.map(tlacitko).join('')}</div>
       </div>${hlaskaHtml()}`;
@@ -322,7 +388,7 @@ const OBRAZOVKY = {
       <main class="hlavni">
         <div class="kdo">
           <div class="osoba"><b style="color:var(--ink)">${e(k.jmeno)}</b><span>${NAZVY_ROLI[k.role]}${k.tridy.length ? `, třídní ${e(k.tridy.join(', '))}` : ''}</span>
-            <button class="tl tichy maly" data-akce="odhlas">${S.rezim === 'ukazka' ? 'Přepnout osobu' : 'Odhlásit'}</button></div>
+            ${PREDVEDENI ? '' : `<button class="tl tichy maly" data-akce="odhlas">${S.rezim === 'ukazka' ? 'Přepnout osobu' : 'Odhlásit'}</button>`}</div>
           <div class="osoba">
             <span class="spojeni ${S.spojeni}" title="${S.pritomni.jmena ? e(S.pritomni.jmena.join(', ')) : ''}"><i></i>${spojeni}. Právě přihlášeno: ${S.pritomni.pocet}</span>
             <span>stav k ${cesky(v.dnes)}</span>
@@ -753,12 +819,25 @@ function spoctiPlan() {
 }
 
 const AKCE = {
+  'zaloz-skolu': async (d) => {
+    const { kod } = await api('POST', '/api/piskoviste');
+    location.href = d.kam === 'predvedeni' ? `/predvedeni.html?skola=${encodeURIComponent(kod)}` : `/?skola=${encodeURIComponent(kod)}`;
+  },
+  'kopiruj-odkaz': async () => {
+    try {
+      await navigator.clipboard.writeText(odkazSkoly());
+      hlas('Odkaz je ve schránce.');
+    } catch {
+      hlas('Odkaz se nepodařilo zkopírovat; označte ho a zkopírujte ručně.', true);
+    }
+  },
   'prihlas-osobu': async (d) => {
-    await api('POST', '/api/prihlaseni', { osoba: d.osoba });
+    await prihlasOsobu(d.osoba);
     await start();
   },
   odhlas: async () => {
     await api('POST', '/api/odhlaseni');
+    ulozKlic('');
     Object.assign(S, { navrh: null, rozbaleny: null, uvazek: null, trida: null, formular: {}, rozepsano: {}, zaklad: {}, planNahled: null });
     await naPrihlaseni();
   },
@@ -825,7 +904,7 @@ koren.addEventListener('click', async (udalost) => {
   try {
     await AKCE[cil.dataset.akce]?.(cil.dataset);
   } catch (chyba) {
-    if (chyba.stav === 401) return naPrihlaseni();
+    if (odhlasen(chyba)) return naPrihlaseni();
     hlas(chyba.message, true);
   }
   return vykresli();
@@ -879,7 +958,7 @@ koren.addEventListener('focusout', async (udalost) => {
   try {
     await ulozRozepsane(id);
   } catch (chyba) {
-    if (chyba.stav === 401) return naPrihlaseni();
+    if (odhlasen(chyba)) return naPrihlaseni();
     hlas(chyba.message, true);
     vykresli();
   }
@@ -917,7 +996,7 @@ koren.addEventListener('change', async (udalost) => {
       return undefined;
     }
   } catch (chyba) {
-    if (chyba.stav === 401) return naPrihlaseni();
+    if (odhlasen(chyba)) return naPrihlaseni();
     hlas(chyba.message, true);
     // Neplatná hodnota nastavení: vrátit do pole tu, která platí.
     prekreslit = true;

@@ -1,10 +1,14 @@
 // Jednoduchý klient API pro testy a zátěžovou zkoušku: drží přihlášení
 // a umí poslouchat proud událostí stejně jako prohlížeč.
 
+// udaje: { osoba } nebo { login, heslo }; s { skola, bezCookie: true } se přihlásí
+// do ukázkové kopie školy klíčem v hlavičce, stejně jako karta prohlížeče.
 export async function prihlas(adresa, udaje) {
   const k = new Klient(adresa);
   const r = await k.volej('POST', '/api/prihlaseni', udaje);
   if (r.stav !== 200) throw new Error(`přihlášení selhalo: ${r.stav} ${r.telo.chyba}`);
+  if (r.telo.klic) k.klic = r.telo.klic;
+  if (udaje.skola) k.skola = udaje.skola;
   return k;
 }
 
@@ -12,13 +16,15 @@ export class Klient {
   constructor(adresa) {
     this.adresa = adresa;
     this.cookie = '';
+    this.klic = '';
+    this.skola = '';
     this.udalosti = [];
     this.cekajici = [];
     this.proud = null;
   }
 
   async volej(metoda, cesta, telo, { bezHlavicky = false } = {}) {
-    const hlavicky = { ...(this.cookie ? { cookie: this.cookie } : {}) };
+    const hlavicky = { ...(this.cookie ? { cookie: this.cookie } : {}), ...(this.klic ? { 'x-relace': this.klic } : {}), ...(this.skola ? { 'x-skola': this.skola } : {}) };
     if (metoda !== 'GET') {
       hlavicky['content-type'] = 'application/json';
       if (!bezHlavicky) hlavicky['x-skolni-agent'] = '1';
@@ -44,7 +50,9 @@ export class Klient {
   // Otevře proud událostí. Každá událost dostane čas přijetí.
   async poslouchej() {
     this.zrus = new AbortController();
-    const odpoved = await fetch(`${this.adresa}/api/udalosti`, { headers: { cookie: this.cookie }, signal: this.zrus.signal });
+    // Prohlížeč neumí k proudu událostí přidat hlavičky, proto jde klíč v adrese.
+    const dotaz = this.klic ? `?skola=${encodeURIComponent(this.skola)}&relace=${encodeURIComponent(this.klic)}` : '';
+    const odpoved = await fetch(`${this.adresa}/api/udalosti${dotaz}`, { headers: this.cookie ? { cookie: this.cookie } : {}, signal: this.zrus.signal });
     if (odpoved.status !== 200) throw new Error(`proud událostí: ${odpoved.status}`);
     const ctecka = odpoved.body.getReader();
     const dekoder = new TextDecoder();

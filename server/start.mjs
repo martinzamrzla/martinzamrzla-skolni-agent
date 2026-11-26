@@ -7,6 +7,7 @@
 //   AI_ADRESA        místo AI_MODEL: adresa samostatné služby z adresáře service/
 //   AI_ZDROJ         hodnota hlavičky Origin, kterou tato služba očekává
 //   VEREJNA_UKAZKA   1 = veřejná ukázka, do které nejde nahrát vlastní data
+//   PISKOVISTE       1 = veřejná ukázka, kde má každý návštěvník vlastní kopii školy v paměti
 //   BEZPECNE_COOKIE  1 = cookie jen přes HTTPS (nastavte vždy, když server běží za HTTPS)
 
 import { mkdirSync } from 'node:fs';
@@ -33,6 +34,7 @@ const beh = await spust({
   rezim,
   ai,
   bezNahravani: process.env.VEREJNA_UKAZKA === '1',
+  piskoviste: process.env.PISKOVISTE === '1',
   bezpecneCookie: process.env.BEZPECNE_COOKIE === '1',
   log,
 });
