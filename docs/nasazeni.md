@@ -1,6 +1,37 @@
 # Nasazení
 
-Stav k verzi 0.2: server běží a je otestovaný místně. Nikde na internetu zatím nasazený není.
+Od 26. 11. 2026 běží veřejná ukázka v AWS (Frankfurt): https://d2os3egw35uvqg.cloudfront.net
+
+## Veřejná ukázka v AWS
+
+Zásobník CloudFormation `nuharis-skola`, region eu-central-1. Šablona je v `deploy/aws/skolni-agent.yaml`. Smazáním zásobníku zmizí vše najednou, včetně dat na disku.
+
+| Zdroj | K čemu |
+|---|---|
+| Server EC2 `t4g.micro` s diskem 8 GB | běží na něm Školní agent jako služba `skolni-agent`; databáze v `/var/lib/skolni-agent` |
+| Pevná adresa (Elastic IP) | aby se adresa serveru neměnila |
+| CloudFront | HTTPS pro návštěvníky; nic neukládá do mezipaměti |
+| Brána (security group) | na server se dá dostat jen z CloudFrontu, port 8080 |
+| Role serveru | smí jen volat model Claude Sonnet 4.6 v Bedrocku a být spravována přes Systems Manager |
+
+Nastavení ukázky:
+
+- **Ukázkový režim** se smyšlenou školou; přihlašuje se výběrem osoby bez hesla. Adresu může otevřít kdokoli, kdo ji zná.
+- **Vlastní data nahrát nejde** (`VEREJNA_UKAZKA=1`). Vedení může ukázku vrátit do výchozího stavu.
+- **AI je zapnutá**: server volá Bedrock přímo. **Denní strop útraty za AI je 9,50 USD**; nad něj server model nezavolá a návrhy zůstanou ze šablon. Jedna osoba smí AI zavolat nejvýš třicetkrát za hodinu.
+- Server, disk, pevná adresa a CloudFront stojí řádově půl dolaru denně nezávisle na používání. Se stropem AI to dává nejvýš asi 10 USD za den. Přesné částky ukáže vyúčtování AWS.
+
+Aktualizace na novou verzi z repozitáře (přes Systems Manager, příkaz na serveru):
+
+```
+sudo skolni-agent-aktualizuj
+```
+
+Co je u ukázky jinak, než musí být u skutečné školy:
+
+- Mezi CloudFrontem a serverem jde provoz nešifrovaně (HTTP). Pro smyšlená data to stačí; se skutečnými daty musí být šifrovaný i tento úsek (vlastní doména a certifikát na serveru, nebo soukromé propojení).
+- Kdokoli se může přihlásit jako kdokoli. Skutečná škola poběží v režimu `skola` s hesly a ve vlastní instalaci.
+- Disk se nezálohuje.
 
 ## Co server potřebuje
 
@@ -18,8 +49,10 @@ Stav k verzi 0.2: server běží a je otestovaný místně. Nikde na internetu z
 | `REZIM` | `ukazka` (výchozí; smyšlená data, přihlášení bez hesla) nebo `skola` (účty s hesly) |
 | `DATA` | soubor databáze; výchozí `data/skola.sqlite`, v ukázce `data/ukazka.sqlite` |
 | `BEZPECNE_COOKIE` | `1`, když server běží za HTTPS |
-| `AI_ADRESA` | adresa služby pro formulace od AI; bez ní se píše ze šablon |
-| `AI_ZDROJ` | hodnota hlavičky Origin, kterou služba AI očekává |
+| `AI_MODEL` | ID modelu nebo inferenčního profilu v Amazon Bedrock; server ho volá přímo (potřebuje balíček z `npm install`) |
+| `AI_STROP_USD` | denní strop útraty za AI v USD, výchozí 1 |
+| `AI_ADRESA`, `AI_ZDROJ` | místo `AI_MODEL`: samostatná služba z adresáře `service/` |
+| `VEREJNA_UKAZKA` | `1` = do ukázky nejde nahrát vlastní data |
 
 **Ukázkový režim nikdy nenasazujte se skutečnými daty:** přihlásit se v něm může kdokoli jako kdokoli.
 
@@ -46,17 +79,12 @@ Další nahrání dat už dělá vedení v aplikaci (Nastavení).
 
 ## Co před ostrým provozem chybí
 
-- Rozhodnutí, kde poběží (viz níže), doména a HTTPS.
+- Vlastní doména a šifrování až na server (viz výše).
 - Zálohování souboru databáze a zkouška obnovy.
 - Omezení počtu přihlašovacích pokusů podle adresy (dnes jen podle účtu).
 - Nezávislá bezpečnostní prověrka. Kód jsem testoval, ale neprověřoval ho nikdo další.
 - Smluvní a organizační věci z `docs/ochrana-dat.md`.
 
-## Kde to může běžet v AWS
+## Skutečná škola
 
-Dvě rozumné cesty; žádná zatím není připravená jako šablona:
-
-1. **Jeden malý virtuální server** (Lightsail nebo EC2 ve Frankfurtu) s diskem a HTTPS proxy. Nejblíž tomu, jak je server napsaný: soubor databáze leží na disku. Řádově jednotky USD měsíčně; je potřeba se starat o aktualizace systému.
-2. **Spravovaná služba pro kontejnery** bez vlastního serveru. Nemá trvalý disk, takže by úložiště muselo přejít ze souboru do spravované databáze. Víc práce předem, méně údržby potom.
-
-Ceny je potřeba ověřit v ceníku AWS v den rozhodnutí.
+Stejná šablona, jiné nastavení: `REZIM=skola`, bez `VEREJNA_UKAZKA`, vlastní doména s certifikátem a zálohy disku. Každá škola dostane vlastní zásobník, tedy vlastní server i databázi. Šablona to zatím jako volbu nenabízí; je potřeba ji o tyto věci rozšířit.

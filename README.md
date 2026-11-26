@@ -2,15 +2,17 @@
 
 Administrativní agent pro učitele, zástupce a ředitele střední školy. Projde docházku, známky a termíny, vybere, co potřebuje zásah člověka, a připraví k tomu návrh textu. Člověk návrh upraví a schválí. Nic neodchází samo.
 
+Veřejná ukázka: https://d2os3egw35uvqg.cloudfront.net (smyšlená škola, přihlášení výběrem osoby).
+
 Verze 0.2 je sdílený program pro celou školu: každý se přihlásí pod sebou, všichni pracují nad stejnými daty a změna jednoho je u ostatních vidět hned, bez obnovení stránky.
 
 ## Spuštění
 
-Potřebujete Node.js 22.13 nebo novější. Žádné balíčky se neinstalují.
+Potřebujete Node.js 22.13 nebo novější. Bez AI se žádné balíčky neinstalují; pro AI přes Amazon Bedrock stačí `npm install`.
 
 ```
 npm start            # ukázkový režim na http://localhost:8080
-npm test             # 52 testů: pravidla, server, oprávnění, souběh, účty
+npm test             # 55 testů: pravidla, server, oprávnění, souběh, účty, strop AI
 npm run zatez        # 50 učitelů, 2 zástupci a ředitelka naráz
 ```
 
@@ -46,10 +48,11 @@ Ostrý režim s hesly a nasazení popisuje `docs/nasazeni.md`.
 ## Struktura
 
 ```
-server/         HTTP server, účty, společný stav školy, úložiště (SQLite z Node.js)
+server/         HTTP server, účty, společný stav školy, úložiště (SQLite z Node.js), volání AI
+deploy/aws/     šablona CloudFormation: server s diskem za CloudFrontem
 web/            aplikace v prohlížeči (bez sestavování)
   core/         pravidla a výpočty; stejný kód běží na serveru i v prohlížeči
-service/        služba pro AWS Lambda: formulace od AI se stropem útraty
+service/        zadání pro model; samostatná služba pro AWS Lambda jako druhá cesta k AI
 data/ukazka/    ukázková data jako CSV (formát viz docs/format-dat.md)
 tools/          účty, generátor dat, zátěžová zkouška, průchod v prohlížeči
 test/           testy
@@ -58,7 +61,7 @@ docs/           nasazení, zdroje pravidel, formát dat, ochrana dat
 
 ## Ověřeno
 
-- 52 testů včetně oprávnění, souběžných úprav, trvalosti po restartu a přihlašování.
+- 55 testů včetně oprávnění, souběžných úprav, trvalosti po restartu, přihlašování a denního stropu AI.
 - Zátěžová zkouška: 53 lidí přihlášených současně nad školou s 560 žáky; 50 návrhů založených ve stejnou chvíli, 150 úprav a souběžné schvalování bez jediné chyby a bez dvojího schválení. Čísla vypíše `npm run zatez`.
 - Průchod ve třech prohlížečích najednou (učitelka, ředitelka, zástupce), 56 kontrol: `tools/prochazka.py`.
 
@@ -68,7 +71,6 @@ docs/           nasazení, zdroje pravidel, formát dat, ochrana dat
 - **Více škol v jedné instalaci.** Jedna běžící instalace je jedna škola.
 - **Napojení na Bakaláře.** Data se nahrávají jako CSV ve vlastním formátu.
 - **Správu účtů v aplikaci.** Účty zakládá správce příkazem `tools/ucty.mjs`; v aplikaci si uživatel jen mění heslo.
-- **Nasazenou AI.** Služba v `service/` je otestovaná jen s náhradním modelem.
 
 Návrhy textů nejsou právní rada. Právní lhůty jsou ověřené proti předpisům ke dni 26. 11. 2026; po novele je nutné je zkontrolovat.
 
