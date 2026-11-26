@@ -16,6 +16,8 @@ import { STAVY, oznacOdeslano, prazdnaFronta, schvalNavrh, smiSchvalit, upravNav
 
 const KLIC = 'nuharis-skolni-agent-v1';
 const koren = document.getElementById('aplikace');
+// Ve vloženém náhledu (rámec jiné stránky) prohlížeč tisk nepovolí; tlačítko se tam neukazuje.
+const V_RAMCI = window.self !== window.top;
 
 // Úložiště prohlížeče může chybět nebo být plné; aplikace pak běží jen z paměti.
 const uloziste = {
@@ -487,7 +489,7 @@ function detailNavrhu(n, k) {
           ${upravitelny ? `<button class="tl hlavni-akce" data-akce="schval" data-id="${n.id}" ${smi ? '' : 'disabled'}>Schválit</button>
             <button class="tl" data-akce="vylepsi" data-id="${n.id}" ${aiDuvod || S.pracuje ? 'disabled' : ''}>${S.pracuje ? 'AI píše…' : 'Vylepšit formulaci'}</button>
             <button class="tl tichy" data-akce="zahod" data-id="${n.id}">Zahodit</button>` : ''}
-          ${n.stav === 'schvaleno' ? `<button class="tl hlavni-akce" data-akce="kopiruj" data-id="${n.id}">Zkopírovat text</button><button class="tl" data-akce="tisk">Vytisknout</button><button class="tl tichy" data-akce="odeslano" data-id="${n.id}">Označit jako odeslané</button>` : ''}
+          ${n.stav === 'schvaleno' ? `<button class="tl hlavni-akce" data-akce="kopiruj" data-id="${n.id}">Zkopírovat text</button>${V_RAMCI ? '' : '<button class="tl" data-akce="tisk">Vytisknout</button>'}<button class="tl tichy" data-akce="odeslano" data-id="${n.id}">Označit jako odeslané</button>` : ''}
         </div>
         ${upravitelny && !smi ? `<p class="mensi" style="margin-top:8px">${n.schvaluje === 'reditel' ? 'Tento návrh schvaluje ředitel školy. Přepněte roli na Ředitel.' : 'Tento návrh schvaluje třídní učitel nebo vedení.'}</p>` : ''}
         ${upravitelny && aiDuvod ? `<p class="mensi" style="margin-top:8px">${aiDuvod}</p>` : ''}
