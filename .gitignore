@@ -1,4 +1,8 @@
 node_modules/
 .DS_Store
-/tmp/
 *.log
+# Databáze a první hesla do repozitáře nepatří.
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+ucty-prvni-hesla.csv

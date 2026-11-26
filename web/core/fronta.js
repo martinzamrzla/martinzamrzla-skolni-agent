@@ -38,7 +38,7 @@ export function zalozNavrh(fronta, navrh, kdo, cas) {
   fronta.citac += 1;
   const novy = {
     ...navrh,
-    id: `N${String(fronta.citac).padStart(4, '0')}`,
+    id: `N${String(fronta.citac).padStart(5, '0')}`,
     stav: 'navrh',
     autor: kdo.kod,
     autorJmeno: kdo.jmeno,
@@ -60,7 +60,7 @@ export function upravNavrh(fronta, id, zmeny, kdo, cas) {
   const n = najdi(fronta, id);
   if (n.stav !== 'navrh') throw new Error('Upravit lze jen návrh, který ještě nebyl schválen.');
   Object.assign(n, zmeny);
-  zapis(fronta, cas, kdo, zmeny.zdrojTextu === 'ai' ? 'přijal formulaci od AI' : 'upravil text', n);
+  zapis(fronta, cas, kdo, zmeny.zdrojTextu === 'ai' ? 'přijal formulaci od AI' : 'text' in zmeny ? 'upravil text' : 'upravil adresáty', n);
   return n;
 }
 

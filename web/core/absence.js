@@ -5,11 +5,28 @@
 import { rozdilDnu, vyucovaciDny } from './datum.js';
 import { OPATRENI, PREDPIS } from './nastaveni.js';
 
+// Rozdělení záznamů podle žáka se počítá jednou pro daná data; u školy
+// s několika sty žáky by opakované procházení všech záznamů zdržovalo.
+const indexy = new WeakMap();
+export function podleZaka(data, tabulka) {
+  let i = indexy.get(data);
+  if (!i) indexy.set(data, (i = {}));
+  if (!i[tabulka] || i[tabulka].delka !== data[tabulka].length) {
+    const mapa = new Map();
+    for (const r of data[tabulka]) {
+      if (!mapa.has(r.zak)) mapa.set(r.zak, []);
+      mapa.get(r.zak).push(r);
+    }
+    i[tabulka] = { mapa, delka: data[tabulka].length };
+  }
+  return i[tabulka].mapa;
+}
+
 // Stavy záznamu: O = omluveno, N = neomluveno, C = čeká na omluvenku.
 const ZAVAZNOST_STAVU = { O: 1, C: 2, N: 3 };
 
 export function souhrnAbsence(zak, data, nastaveni, dnes) {
-  const zaznamy = data.absence.filter((a) => a.zak === zak.kod && a.datum <= dnes);
+  const zaznamy = (podleZaka(data, 'absence').get(zak.kod) ?? []).filter((a) => a.datum <= dnes);
   const soucet = (stav) => zaznamy.filter((a) => a.stav === stav).reduce((s, a) => s + a.hodin, 0);
 
   const omluvene = soucet('O');
@@ -41,7 +58,7 @@ export function souhrnAbsence(zak, data, nastaveni, dnes) {
   }
 
   const souvisla = souvislaNeomluvena(zak, data, nastaveni, dnes);
-  const ulozena = data.opatreni.filter((o) => o.zak === zak.kod && o.datum <= dnes);
+  const ulozena = (podleZaka(data, 'opatreni').get(zak.kod) ?? []).filter((o) => o.datum <= dnes);
   const navrh = navrhOpatreni(neomluvene, ulozena, rad);
   const vyzvaOdeslana = ulozena.some((o) => o.druh === 'vyzva_68');
 
@@ -67,8 +84,8 @@ export function souhrnAbsence(zak, data, nastaveni, dnes) {
 // Víkendy, svátky a prázdniny řadu nepřerušují ani neprodlužují.
 export function souvislaNeomluvena(zak, data, nastaveni, dnes) {
   const neomluveneDny = new Set(
-    data.absence
-      .filter((a) => a.zak === zak.kod && a.stav === 'N' && a.celyDen && a.datum <= dnes)
+    (podleZaka(data, 'absence').get(zak.kod) ?? [])
+      .filter((a) => a.stav === 'N' && a.celyDen && a.datum <= dnes)
       .map((a) => a.datum),
   );
   let nejdelsi = { dnu: 0, od: '', do: '' };

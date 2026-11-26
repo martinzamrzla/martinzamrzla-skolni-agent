@@ -2,24 +2,21 @@
 
 Administrativní agent pro učitele, zástupce a ředitele střední školy. Projde docházku, známky a termíny, vybere, co potřebuje zásah člověka, a připraví k tomu návrh textu. Člověk návrh upraví a schválí. Nic neodchází samo.
 
-Verze 0.1 je kostra: čtyři moduly, tři role, ukázková data smyšleného gymnázia. Běží celá v prohlížeči. Služba pro formulace od AI je napsaná a otestovaná nanečisto, v AWS zatím nasazená není.
+Verze 0.2 je sdílený program pro celou školu: každý se přihlásí pod sebou, všichni pracují nad stejnými daty a změna jednoho je u ostatních vidět hned, bez obnovení stránky.
 
 ## Spuštění
 
-Potřebujete Node.js 20 nebo novější. Žádné balíčky se neinstalují.
+Potřebujete Node.js 22.13 nebo novější. Žádné balíčky se neinstalují.
 
 ```
-npm start            # aplikace na http://localhost:8080
-npm test             # 37 testů pravidel, dat a služby
-npm run data         # znovu vytvoří ukázková data
+npm start            # ukázkový režim na http://localhost:8080
+npm test             # 52 testů: pravidla, server, oprávnění, souběh, účty
+npm run zatez        # 50 učitelů, 2 zástupci a ředitelka naráz
 ```
 
-Průchod aplikací v prohlížeči (potřebuje Python s Playwrightem a Chrome):
+V ukázkovém režimu běží smyšlené gymnázium a přihlašuje se výběrem osoby bez hesla. Otevřete aplikaci ve dvou oknech, v jednom jako učitelka a ve druhém jako ředitelka: návrh, který učitelka připraví, ředitelce hned naskočí ke schválení.
 
-```
-node tools/server.mjs 8123 --zkusebni-ai &
-python3 tools/prochazka.py http://localhost:8123 /tmp/snimky
-```
+Ostrý režim s hesly a nasazení popisuje `docs/nasazeni.md`.
 
 ## Co agent dělá
 
@@ -30,35 +27,48 @@ python3 tools/prochazka.py http://localhost:8123 /tmp/snimky
 | Zprávy a zápisy | komu smí zpráva jít (zletilý žák, zákonný zástupce) | pozvánku, zápis z jednání, zápis z porady s úkoly |
 | Plány a podpora | termíny vyhodnocení IVP a PLPP | pracovní návrh IVP a PLPP, tematický plán rozložený do týdnů |
 
-Role: učitel vidí svou třídu a své předměty, zástupce a ředitel celou školu. Opatření, která ukládá ředitel, smí schválit jen ředitel.
+## Jak spolu lidé pracují
+
+- **Jeden společný stav.** Data školy, školní řád, návrhy i záznam jsou na serveru. Učitelka návrh připraví, ředitelka ho ve stejnou chvíli vidí ve svém seznamu Ke schválení a dostane oznámení. Po schválení se to učitelka dozví stejně rychle.
+- **Každý vidí jen své.** Vedení celou školu. Třídní učitel celou docházku a známky své třídy. Vyučující v cizí třídě jen svůj předmět. Kontakty na rodiče do prohlížeče neodcházejí vůbec. Výřez dat chystá server.
+- **O oprávnění rozhoduje server.** Návrh sestavuje server z úplných dat, takže podpis, adresáty ani to, kdo návrh schvaluje, prohlížeč neurčí. Opatření ředitele schválí jen ředitel.
+- **Souběžná práce se nepřepisuje.** Každý návrh má číslo verze. Když dva upraví tentýž návrh, druhá úprava se odmítne a dotyčný uvidí aktuální podobu. Dva stejné návrhy pro jednoho žáka nevzniknou a návrh nejde schválit dvakrát.
+- **Rozepsaný text vydrží.** Když během psaní dorazí změna od kolegy, obrazovka se obnoví a kurzor zůstane, kde byl.
+- **Odeslané opatření se zapíše k žákovi.** Úkol tím zmizí všem a příště agent navrhne až další stupeň.
 
 ## Zásady
 
-1. **Agent navrhuje, člověk schvaluje.** Každý návrh projde frontou Ke schválení. Kdo co založil, upravil a schválil, je v Záznamu. Texty zpráv se do záznamu neukládají.
+1. **Agent navrhuje, člověk schvaluje.** Kdo co založil, upravil, schválil a odeslal, je v Záznamu. Texty zpráv se do záznamu neukládají.
 2. **Čísla počítá kód, ne model.** Docházku, průměry, lhůty a adresáty určuje `web/core`. Jazykový model smí jen vylepšit formulaci hotového textu.
-3. **Jména do modelu neodcházejí.** Text jde do služby se značkami `[ZAK]`, `[TRIDA]`, `[UCITEL]`; skutečné údaje dosadí až prohlížeč. Odpověď modelu prochází kontrolou (`web/core/kontrola.js`): nové číslo, chybějící značka nebo jméno znamená, že zůstane původní text.
-4. **Pravidla školy jsou nastavení, ne kód.** Limit absence a pásma opatření jsou v Nastavení. Lhůty ze zákona se v aplikaci nemění; jejich zdroje jsou v `docs/pravidla-a-zdroje.md`.
+3. **Jména do modelu neodcházejí.** Server pošle do služby text se značkami `[ZAK]`, `[TRIDA]`, `[UCITEL]` a odpověď zkontroluje: nové číslo, chybějící značka nebo jméno znamená, že zůstane původní text.
+4. **Pravidla školy jsou nastavení, ne kód.** Limit absence a pásma opatření mění vedení v Nastavení a změna platí hned pro všechny. Lhůty ze zákona se v aplikaci nemění; jejich zdroje jsou v `docs/pravidla-a-zdroje.md`.
 
 ## Struktura
 
 ```
-web/            aplikace (bez sestavování, čisté moduly prohlížeče)
-  core/         pravidla a výpočty; stejný kód používají testy
-  data/         ukázková data zabalená pro prohlížeč
-service/        služba pro AWS Lambda: zadání pro model, strop útraty
+server/         HTTP server, účty, společný stav školy, úložiště (SQLite z Node.js)
+web/            aplikace v prohlížeči (bez sestavování)
+  core/         pravidla a výpočty; stejný kód běží na serveru i v prohlížeči
+service/        služba pro AWS Lambda: formulace od AI se stropem útraty
 data/ukazka/    ukázková data jako CSV (formát viz docs/format-dat.md)
-tools/          generátor dat, místní server, průchod v prohlížeči
+tools/          účty, generátor dat, zátěžová zkouška, průchod v prohlížeči
 test/           testy
-docs/           zdroje pravidel, formát dat, ochrana dat
+docs/           nasazení, zdroje pravidel, formát dat, ochrana dat
 ```
 
-## Co verze 0.1 neumí
+## Ověřeno
 
-- **Přihlášení.** Role se přepínají tlačítkem. Před prací se skutečnými daty musí přibýt přihlášení a oprávnění na serveru.
-- **Napojení na Bakaláře.** Data se nahrávají jako CSV ve vlastním formátu. Převod ze sestav Bakalářů se doladí na skutečném exportu.
-- **Uložení na serveru.** Návrhy a záznam žijí v prohlížeči jednoho uživatele. Třídní a ředitel tak zatím nesdílejí frontu mezi počítači.
-- **Nasazená AI.** Tlačítko Vylepšit formulaci je vypnuté, dokud se v Nastavení nevyplní adresa služby.
-- **Ukázkový školní řád.** Limit 25 % a pásma opatření jsou příklad. Každá škola má vlastní.
+- 52 testů včetně oprávnění, souběžných úprav, trvalosti po restartu a přihlašování.
+- Zátěžová zkouška: 53 lidí přihlášených současně nad školou s 560 žáky; 50 návrhů založených ve stejnou chvíli, 150 úprav a souběžné schvalování bez jediné chyby a bez dvojího schválení. Čísla vypíše `npm run zatez`.
+- Průchod ve třech prohlížečích najednou (učitelka, ředitelka, zástupce), 56 kontrol: `tools/prochazka.py`.
+
+## Co verze 0.2 neumí
+
+- **Běžet ve více kopiích.** Server drží stav v paměti jednoho procesu. Pro jednu školu to bohatě stačí; pro víc kopií za rozdělovačem zátěže by bylo potřeba sdílené úložiště a rozesílání událostí mezi kopiemi.
+- **Více škol v jedné instalaci.** Jedna běžící instalace je jedna škola.
+- **Napojení na Bakaláře.** Data se nahrávají jako CSV ve vlastním formátu.
+- **Správu účtů v aplikaci.** Účty zakládá správce příkazem `tools/ucty.mjs`; v aplikaci si uživatel jen mění heslo.
+- **Nasazenou AI.** Služba v `service/` je otestovaná jen s náhradním modelem.
 
 Návrhy textů nejsou právní rada. Právní lhůty jsou ověřené proti předpisům ke dni 26. 11. 2026; po novele je nutné je zkontrolovat.
 

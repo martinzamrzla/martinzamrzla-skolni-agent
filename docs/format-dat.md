@@ -1,6 +1,6 @@
 # Formát dat
 
-Aplikace čte soubory CSV se středníkem jako oddělovačem a kódováním UTF-8. Vzor je ve složce `data/ukazka/`. Data se nahrávají v Nastavení a zůstávají jen v paměti okna prohlížeče.
+Aplikace čte soubory CSV se středníkem jako oddělovačem a kódováním UTF-8. Vzor je ve složce `data/ukazka/`. Data nahrává vedení školy v Nastavení (poprvé správce příkazem `tools/ucty.mjs nahraj`); uloží se na serveru a platí pro všechny přihlášené.
 
 Formát je vlastní. Sestavy z Bakalářů se na něj zatím převádějí ručně; převodník vznikne nad skutečným exportem školy.
 

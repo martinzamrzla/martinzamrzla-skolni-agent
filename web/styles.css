@@ -133,6 +133,21 @@ td.pozor{color:var(--pozor);font-weight:700}
 .text-navrhu{min-height:340px;font-size:14.5px}
 .prazdno{color:var(--dim);padding:26px 0}
 
+/* Přihlášení */
+.uvodni{max-width:980px;margin:0 auto;padding:44px 24px 80px}
+.uvodni.uzka{max-width:460px}
+.uvodni .znacka{padding:0;margin-bottom:34px}
+.volby{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.osoba-volba{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--plocha);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+.osoba-volba:hover{border-color:var(--sig);background:rgba(94,242,255,.06)}
+.osoba-volba span{color:var(--dim);font-size:13px}
+
+/* Stav spojení: tečka svítí, když změny od kolegů chodí průběžně. */
+.spojeni i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-right:7px}
+.spojeni.ok i{background:var(--sig);box-shadow:0 0 0 3px rgba(94,242,255,.18)}
+.spojeni.ztraceno i{background:var(--bad)}
+.tl.maly{padding:3px 12px;font-size:13px;font-weight:500}
+
 .hlaska{position:fixed;right:22px;bottom:22px;max-width:420px;background:var(--plocha);border:1px solid var(--sig);border-radius:10px;padding:12px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:5}
 .hlaska.zle{border-color:var(--bad)}
 

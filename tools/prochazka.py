@@ -1,9 +1,13 @@
-"""Průchod aplikací v prohlížeči. Spuštění:
-    node tools/server.mjs 8123 --zkusebni-ai &
+"""Průchod aplikací ve třech prohlížečích najednou: učitelka, ředitelka a zástupce.
+Ověřuje hlavně to, že změna jednoho je u druhého vidět bez obnovení stránky.
+
+    node tools/zkusebni-ai.mjs 8124 &
+    PORT=8123 DATA=:memory: AI_ADRESA=http://localhost:8124/ai npm start &
     python3 tools/prochazka.py http://localhost:8123 /tmp/snimky
-Projde role a moduly, ověří klíčové texty a uloží snímky obrazovky."""
+"""
+import re
 import sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 adresa = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8123"
 snimky = sys.argv[2] if len(sys.argv) > 2 else "/tmp/snimky"
@@ -17,175 +21,223 @@ def over(podminka, popis):
         print("SELHALO:", popis)
 
 
+def ceka(lokator, popis, **co):
+    """Počká, až se prvek sám objeví (bez obnovení stránky)."""
+    try:
+        if "text" in co:
+            expect(lokator).to_contain_text(co["text"], timeout=4000)
+        elif "pocet" in co:
+            expect(lokator).to_have_count(co["pocet"], timeout=4000)
+        else:
+            expect(lokator).to_be_visible(timeout=4000)
+        over(True, popis)
+    except AssertionError:
+        over(False, popis)
+
+
+def hodnota(lokator, kus, popis):
+    """Počká, až pole obsahuje daný text (akce jdou přes server, výsledek přijde za okamžik)."""
+    try:
+        expect(lokator).to_have_value(re.compile(re.escape(kus)), timeout=4000)
+        over(True, popis)
+    except AssertionError:
+        over(False, popis)
+
+
+def vedle_sebe(cesta, leva, prava):
+    from PIL import Image
+    import io
+    a = Image.open(io.BytesIO(leva.screenshot()))
+    b = Image.open(io.BytesIO(prava.screenshot()))
+    platno = Image.new("RGB", (a.width + b.width + 12, max(a.height, b.height)), (94, 242, 255))
+    platno.paste(a, (0, 0))
+    platno.paste(b, (a.width + 12, 0))
+    platno.save(cesta)
+
+
 with sync_playwright() as p:
     prohlizec = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-    kontext = prohlizec.new_context(viewport={"width": 1360, "height": 900})
-    kontext.grant_permissions(["clipboard-read", "clipboard-write"])
-    s = kontext.new_page()
-    s.on("console", lambda m: chyby.append(m.text) if m.type == "error" else None)
-    s.on("pageerror", lambda e: chyby.append(str(e)))
-    s.goto(adresa)
-    s.wait_for_selector("h1")
 
-    # 1. Učitelka, třídní 2.B
-    over(s.locator("h1").inner_text() == "Co dnes čeká na vás", "přehled se načte")
-    over(s.locator(".ukol").count() == 10, f"třídní 2.B má 10 úkolů (je {s.locator('.ukol').count()})")
-    s.screenshot(path=f"{snimky}/01-prehled-ucitel.png", full_page=True)
+    def okno(sirka=1180, vyska=860):
+        kontext = prohlizec.new_context(viewport={"width": sirka, "height": vyska}, locale="cs-CZ")
+        kontext.grant_permissions(["clipboard-read", "clipboard-write"])
+        s = kontext.new_page()
+        # Odpověď 401 před přihlášením a 409 při souběžné úpravě jsou očekávané; jiné chyby v konzoli ne.
+        s.on("console", lambda m: chyby.append(m.text) if m.type == "error" and "401" not in m.text and "409" not in m.text else None)
+        s.on("pageerror", lambda e: chyby.append(str(e)))
+        s.goto(adresa)
+        s.wait_for_selector("h1")
+        return s
 
-    # 2. Návrh důtky ředitele: třídní připraví, schválit nesmí
-    s.locator(".ukol", has_text="neomluvené hodiny 11").get_by_role("button").click()
-    text = s.locator("#text-navrhu").input_value()
-    over("důtka ředitele školy" in text and "[ZAK]" not in text and "[UCITEL]" not in text, "oznámení důtky má dosazené údaje")
-    over("Mgr. Alena Kovářová" in text, "důtku ředitele podepisuje ředitelka")
-    over(s.get_by_role("button", name="Schválit").is_disabled(), "třídní nesmí schválit důtku ředitele")
-    over(s.get_by_role("button", name="Vylepšit formulaci").is_disabled(), "bez služby je AI vypnutá")
-    s.screenshot(path=f"{snimky}/02-navrh-dutka.png", full_page=True)
+    u = okno()  # učitelka
+    r = okno()  # ředitelka
+    z = okno()  # zástupce
 
-    # 3. Absence: rozbalit žáka
-    s.get_by_role("button", name="Absence a opatření").click()
-    over(s.locator("tbody tr.klik").count() == 24, "2.B má 24 žáků")
-    s.locator("tr.klik", has_text="neomluvené hodiny: 11").click()
-    over(s.locator(".detail .mira").count() == 7, "detail ukazuje 7 předmětů")
-    s.screenshot(path=f"{snimky}/03-absence.png", full_page=True)
+    # 1. Přihlášení výběrem osoby (ukázkový režim)
+    over(u.locator("h1").inner_text() == "Kdo se přihlašuje?", "úvodní obrazovka nabízí osoby")
+    over(u.locator(".osoba-volba").count() == 8, "ukázka má 8 osob")
+    u.screenshot(path=f"{snimky}/01-prihlaseni.png")
+    u.get_by_role("button", name="Mgr. Jana Horáková").click()
+    r.get_by_role("button", name="Mgr. Alena Kovářová").click()
+    z.get_by_role("button", name="Mgr. Tomáš Beran").click()
+    for s in (u, r, z):
+        s.wait_for_selector(".ukol")
+    ceka(u.locator(".spojeni"), "učitelka vidí, že jsou přihlášeni tři", text="Právě přihlášeno: 3")
+    over(u.locator(".ukol").count() == 10, f"třídní 2.B má 10 úkolů (je {u.locator('.ukol').count()})")
+    over(r.locator(".ukol").count() == 4, f"ředitelka má 4 úkoly (je {r.locator('.ukol').count()})")
+    over("Mgr. Jana Horáková" in r.locator(".spojeni").get_attribute("title"), "vedení vidí, kdo je přihlášen")
 
-    # 4. Zpráva o docházce: upravit text a hned schválit (kliknutí se nesmí ztratit)
-    s.locator("tr.klik", has_text="bez omluvenky po lhůtě").click()
-    s.get_by_role("button", name="Připravit zprávu o docházce").click()
-    pole = s.locator("#text-navrhu")
-    over("Stav k 26. 11. 2026" in pole.input_value(), "zpráva o docházce má stav k datu")
-    pole.fill(pole.input_value() + "\nP. S. Děkuji za spolupráci.")
-    s.get_by_role("button", name="Schválit").click()
-    over(s.locator(".stitek.dobre", has_text="Schváleno").count() == 1, "upravený návrh jde schválit jedním kliknutím")
-    over("Děkuji za spolupráci" in s.locator("#text-navrhu").input_value(), "úprava textu zůstala")
-    s.get_by_role("button", name="Zkopírovat text").click()
-    over("Děkuji za spolupráci" in s.evaluate("navigator.clipboard.readText()"), "text je ve schránce")
-    s.get_by_role("button", name="Označit jako odeslané").click()
-    over(s.locator(".stitek.dobre", has_text="Odesláno").count() == 1, "návrh je označen jako odeslaný")
+    # 2. Učitelka připraví důtku ředitele; ředitelka ji uvidí bez obnovení stránky
+    u.locator(".ukol", has_text="neomluvené hodiny 11").get_by_role("button").click()
+    hodnota(u.locator("#text-navrhu"), "důtka ředitele školy", "učitelka má návrh důtky")
+    over(u.get_by_role("button", name="Schválit").is_disabled(), "učitelka důtku ředitele schválit nesmí")
+    ceka(r.locator(".moduly .pocet").nth(1), "ředitelce naskočil počet Ke schválení", text="1")
+    ceka(r.locator(".hlaska"), "ředitelka dostala oznámení o novém návrhu", text="Nový návrh ke schválení")
+    ceka(r.locator(".ukol", has_text="neomluvené hodiny 11").get_by_role("button", name="Otevřít návrh N00001"), "u úkolu ředitelky je odkaz na návrh učitelky")
+    vedle_sebe(f"{snimky}/02-ucitelka-a-reditelka.png", u, r)
 
-    # 5. Hodnocení a podklad
-    s.get_by_role("button", name="Hodnocení").click()
-    s.get_by_role("button", name="Český jazyk 2.B").click()
-    over(s.locator("tbody tr").count() == 24, "hodnocení ukazuje 24 žáků")
-    over(s.locator(".stitek.pozor", has_text="na hraně 2 / 3").count() >= 1, "žák na hraně 2/3 je označen")
-    s.screenshot(path=f"{snimky}/04-hodnoceni.png", full_page=True)
-    s.get_by_role("button", name="Připravit podklad ke klasifikační poradě").click()
-    over("na hraně 2/3" in s.locator("#text-navrhu").input_value(), "podklad obsahuje žáka na hraně")
+    # 3. Ředitelka text upraví a schválí; učitelka to uvidí hned
+    r.get_by_role("button", name="Ke schválení").click()
+    r.locator("tr.klik", has_text="důtka ředitele školy").click()
+    pole = r.locator("#text-navrhu")
+    pole.fill(pole.input_value().replace("Opatření ukládám podle pravidel školního řádu.", "Opatření ukládám podle školního řádu, čl. 12."))
+    r.get_by_role("button", name="Schválit").click()
+    ceka(r.locator(".stitek.dobre", has_text="Schváleno"), "ředitelka schválila jedním kliknutím i po úpravě textu")
+    ceka(u.locator(".stitek.dobre", has_text="Schváleno"), "učitelce se otevřený návrh sám přepnul na Schváleno")
+    ceka(u.locator(".hlaska"), "učitelka dostala oznámení o schválení", text="je schválený")
+    hodnota(u.locator("#text-navrhu"), "čl. 12", "učitelka vidí text upravený ředitelkou")
+    vedle_sebe(f"{snimky}/03-schvaleno.png", u, r)
 
-    # 6. Plány: IVP/PLPP a tematický plán
-    s.get_by_role("button", name="Plány a podpora žáků").click()
-    over(s.locator("tbody tr").count() == 2, "třídní 2.B vidí 2 plány podpory")
-    s.get_by_role("button", name="Rozvrhnout do týdnů").click()
-    over("Témata potřebují 58 h" in s.locator(".poznamka").first.inner_text(), "tematický plán spočítá hodiny")
-    s.screenshot(path=f"{snimky}/05-plany.png", full_page=True)
-    s.get_by_role("button", name="Uložit jako návrh").click()
-    over("Tematický plán" in s.locator("h1").inner_text(), "tematický plán je ve frontě")
+    # 4. Učitelka označí jako odeslané: opatření se zapíše a úkol zmizí všem
+    u.get_by_role("button", name="Označit jako odeslané").click()
+    r.get_by_role("button", name="Co čeká na vás").click()
+    ceka(r.locator(".ukol"), "ředitelce úkol zmizel bez obnovení stránky", pocet=3)
+    u.get_by_role("button", name="Co čeká na vás").click()
+    ceka(u.locator(".ukol"), "učitelce úkol zmizel také", pocet=9)
+    u.get_by_role("button", name="Absence a opatření").click()
+    u.locator("tbody tr.klik").first.click()
+    ceka(u.locator(".detail"), "opatření je zapsané u žáka", text="důtka ředitele školy (26. 11. 2026)")
+    u.screenshot(path=f"{snimky}/04-absence.png", full_page=True)
 
-    # 7. Zprávy: pozvánka; chybějící žák ohlásí chybu
-    s.get_by_role("button", name="Zprávy a zápisy").click()
-    s.get_by_role("button", name="Vytvořit návrh").click()
-    over(s.locator(".hlaska.zle").count() == 1, "pozvánka bez žáka ohlásí chybu")
-    s.locator("#f-zak").select_option(index=3)
-    s.locator("#f-duvod").fill("opakované pozdní příchody")
-    s.locator("#f-termin").fill("3. 12. 2026 v 15:30")
-    s.get_by_role("button", name="Vytvořit návrh").click()
-    over("opakované pozdní příchody" in s.locator("#text-navrhu").input_value(), "pozvánka obsahuje důvod")
+    # 5. Rozepsaný text přežije změnu od kolegy
+    u.locator("tr.klik", has_text="bez omluvenky po lhůtě").click()
+    u.get_by_role("button", name="Připravit zprávu o docházce").click()
+    pole = u.locator("#text-navrhu")
+    hodnota(pole, "Stav k 26. 11. 2026", "zpráva o docházce má stav k datu")
+    pole.click()
+    pole.press("Control+End")
+    pole.type("\nRozepsaná věta učitelky")
+    r.get_by_role("button", name="Nastavení").click()
+    r.locator("#n-minZnamek").fill("4")
+    r.locator("#n-minZnamek").blur()
+    ceka(u.locator(".ukol, #text-navrhu").first, "učitelka zůstala u návrhu")
+    u.wait_for_timeout(400)
+    over(u.locator("#text-navrhu").input_value().endswith("Rozepsaná věta učitelky"), "rozepsaný text přežil změnu nastavení od ředitelky")
+    over(u.evaluate("document.activeElement.id") == "text-navrhu", "kurzor zůstal v poli")
+    pole.type(" pokračuje.")
+    over(u.locator("#text-navrhu").input_value().endswith("Rozepsaná věta učitelky pokračuje."), "psaní pokračuje na stejném místě")
+    r.locator("#n-minZnamek").fill("3")
+    r.locator("#n-minZnamek").blur()
 
-    # 8. AI se zkušební službou: úspěch i odmítnutí kontrolou
-    s.get_by_role("button", name="Nastavení").click()
-    s.locator("#n-ai").fill(f"{adresa}/ai")
-    s.locator("#n-ai").blur()
-    s.get_by_role("button", name="Co čeká na vás").click()
-    s.locator(".ukol", has_text="hrozí nedostatečná").get_by_role("button").click()
-    s.get_by_role("button", name="Vylepšit formulaci").click()
-    s.wait_for_selector(".hlaska")
-    over(s.locator("#text-navrhu").input_value().startswith("Vážení,"), "formulace od AI se přijme")
-    over("formulace od AI" in s.locator(".karta").inner_text(), "u návrhu je vidět, že text psala AI")
-    over("Mgr. Jana Horáková" in s.locator("#text-navrhu").input_value(), "po AI jsou zpět dosazená jména")
-    s.get_by_role("button", name="Nastavení").click()
-    s.locator("#n-ai").fill(f"{adresa}/ai?vada=cislo")
-    s.locator("#n-ai").blur()
-    s.get_by_role("button", name="Ke schválení").click()
-    s.locator("tr.klik", has_text="Informace o prospěchu").click()
-    pred = s.locator("#text-navrhu").input_value()
-    s.get_by_role("button", name="Vylepšit formulaci").click()
-    s.wait_for_selector(".poznamka.zle")
-    over("48" in s.locator(".poznamka.zle").inner_text(), "kontrola odmítne číslo, které v podkladech není")
-    over(s.locator("#text-navrhu").input_value() == pred, "po odmítnutí zůstal původní text")
-    s.screenshot(path=f"{snimky}/06-ai-odmitnuto.png", full_page=True)
-    # Text se jménem do AI neodejde
-    s.locator("#text-navrhu").fill(pred + "\nMluvil jsem i s paní Horákovou.")
-    s.locator("#text-navrhu").blur()
-    s.get_by_role("button", name="Vylepšit formulaci").click()
-    over("obsahuje jména" in s.locator(".hlaska.zle").inner_text(), "text se jménem se do AI neposílá")
+    # 6. Dva lidé upravují týž návrh: druhá úprava cizí práci nepřepíše
+    z.get_by_role("button", name="Ke schválení").click()
+    ceka(z.locator("tr.klik", has_text="Upozornění na absenci"), "zástupce vidí zprávu učitelky v seznamu")
+    z.locator("tr.klik", has_text="Upozornění na absenci").click()
+    zpole = z.locator("#text-navrhu")
+    over("Rozepsaná věta" not in zpole.input_value(), "zástupce vidí uložený text, ne rozepsaný")
+    zpole.fill(zpole.input_value() + "\nDoplnil zástupce.")
+    zpole.blur()
+    u.wait_for_timeout(500)
+    u.locator("h1").click()  # učitelka opustí pole, její úprava vychází ze starší verze
+    ceka(u.locator(".hlaska.zle"), "učitelka dostala zprávu o souběžné úpravě", text="mezitím změnil někdo jiný")
+    ceka(u.locator("#text-navrhu"), "učitelka vidí text od zástupce", text="Doplnil zástupce.")
+    vedle_sebe(f"{snimky}/05-soubezna-uprava.png", u, z)
 
-    # 9. Ředitelka: výzva podle § 68 a schválení důtky
-    s.get_by_role("button", name="Ředitel").click()
-    s.get_by_role("button", name="Co čeká na vás").click()
-    over(s.locator(".ukol").count() == 4, f"ředitelka má 4 úkoly (je {s.locator('.ukol').count()})")
-    s.screenshot(path=f"{snimky}/07-prehled-reditel.png", full_page=True)
-    s.locator(".ukol", has_text="dnů bez omluvy v řadě").get_by_role("button").click()
-    vyzva = s.locator("#text-navrhu").input_value()
-    over("10 dnů od doručení" in vyzva and "§ 68 odst. 2" in vyzva, "výzva má zákonnou lhůtu")
-    over("zletilý" in s.locator(".karta").inner_text(), "u výzvy je upozornění na zletilost")
-    over(s.get_by_role("button", name="Vylepšit formulaci").is_disabled(), "právní text se do AI nenabízí")
-    s.screenshot(path=f"{snimky}/08-vyzva.png", full_page=True)
-    s.get_by_role("button", name="Schválit").click()
-    over(s.locator(".stitek.dobre", has_text="Schváleno").count() == 1, "ředitelka výzvu schválí")
-    s.get_by_role("button", name="Ke schválení").click()
-    s.locator("tr.klik", has_text="důtka ředitele školy").click()
-    s.get_by_role("button", name="Schválit").click()
-    over(s.locator(".stitek.dobre", has_text="Schváleno").count() == 1, "ředitelka schválí důtku připravenou třídní")
+    # 7. AI přes server (zkušební služba)
+    over(u.get_by_role("button", name="Vylepšit formulaci").is_enabled(), "AI je na serveru zapnutá")
+    u.get_by_role("button", name="Vylepšit formulaci").click()
+    ceka(u.locator(".karta"), "formulace od AI prošla kontrolou", text="formulace od AI")
+    hodnota(u.locator("#text-navrhu"), "Vážení,", "text je přeformulovaný")
+    ceka(z.locator("#text-navrhu"), "zástupce vidí přeformulovaný text hned", text="Vážení,")
 
-    # 10. Zástupce: celá škola, zápis z porady s úkoly
-    s.get_by_role("button", name="Zástupce").click()
-    s.get_by_role("button", name="Hodnocení").click()
-    over(s.locator("tbody tr").count() == 28, "zástupce vidí 28 úvazků")
-    s.locator("tr.klik", has_text="Fyzika").nth(2).click()
-    s.screenshot(path=f"{snimky}/09-hodnoceni-vedeni.png", full_page=True)
-    s.get_by_role("button", name="Zprávy a zápisy").click()
-    s.get_by_role("button", name="Zápis z porady").click()
-    s.locator("#f-body").fill("Stav klasifikace před uzávěrkou\nAbsence ve 4.A")
-    s.locator("[data-ukol='0'][data-cast='co']").fill("Doplnit známky z fyziky ve 3.A")
-    s.locator("[data-ukol='0'][data-cast='kdo']").fill("O. Fiala")
-    s.locator("[data-ukol='0'][data-cast='termin']").fill("2026-11-20")
-    s.get_by_role("button", name="Vytvořit návrh").click()
-    over("Doplnit známky z fyziky ve 3.A (O. Fiala, do 20. 11. 2026)" in s.locator("#text-navrhu").input_value(), "zápis z porady má úkol")
-    s.get_by_role("button", name="Schválit").click()
-    s.get_by_role("button", name="Zprávy a zápisy").click()
-    over(s.locator("td.zle", has_text="20. 11. 2026").count() == 1, "úkol z porady po termínu je zvýrazněn")
-    s.get_by_role("button", name="Absence a opatření").click()
-    s.get_by_role("button", name="4.A").click()
-    s.screenshot(path=f"{snimky}/10-absence-4A.png", full_page=True)
+    # 8. Hodnocení, plány, zprávy
+    u.get_by_role("button", name="Hodnocení").click()
+    u.get_by_role("button", name="Český jazyk 2.B").click()
+    over(u.locator("tbody tr").count() == 24, "hodnocení ukazuje 24 žáků")
+    u.get_by_role("button", name="Připravit podklad ke klasifikační poradě").click()
+    hodnota(u.locator("#text-navrhu"), "na hraně 2/3", "podklad obsahuje žáka na hraně")
+    u.get_by_role("button", name="Plány a podpora žáků").click()
+    over(u.locator("tbody tr").count() == 2, "třídní 2.B vidí 2 plány podpory")
+    u.get_by_role("button", name="Rozvrhnout do týdnů").click()
+    over("Témata potřebují 58 h" in u.locator(".poznamka").first.inner_text(), "tematický plán spočítá hodiny")
+    u.get_by_role("button", name="Uložit jako návrh").click()
+    ceka(u.locator("h1"), "tematický plán je ve frontě", text="Tematický plán")
+    u.get_by_role("button", name="Zprávy a zápisy").click()
+    u.get_by_role("button", name="Vytvořit návrh").click()
+    ceka(u.locator(".hlaska.zle"), "pozvánka bez žáka ohlásí chybu", text="Vyberte žáka")
+    u.locator("#f-zak").select_option(index=3)
+    u.locator("#f-duvod").fill("opakované pozdní příchody")
+    u.get_by_role("button", name="Vytvořit návrh").click()
+    hodnota(u.locator("#text-navrhu"), "opakované pozdní příchody", "pozvánka obsahuje důvod")
 
-    # 11. Záznam a změna školního řádu
-    s.get_by_role("button", name="Záznam").click()
-    zaznam = s.locator("tbody").inner_text()
-    over("schválil" in zaznam and "přijal formulaci od AI" in zaznam, "záznam eviduje schválení i AI")
-    over("Děkuji za spolupráci" not in zaznam, "záznam neobsahuje text zpráv")
-    s.screenshot(path=f"{snimky}/11-zaznam.png", full_page=True)
-    s.get_by_role("button", name="Nastavení").click()
-    s.locator("#n-limitAbsenceProcent").fill("20")
-    s.locator("#n-limitAbsenceProcent").blur()
-    s.screenshot(path=f"{snimky}/12-nastaveni.png", full_page=True)
-    s.get_by_role("button", name="Co čeká na vás").click()
-    over(s.locator(".ukol").count() > 15, f"přísnější limit přidá úkoly (je {s.locator('.ukol').count()})")
+    # 9. Zástupce: celá škola, zápis z porady s úkolem
+    z.get_by_role("button", name="Hodnocení").click()
+    over(z.locator("tbody tr").count() == 28, "zástupce vidí 28 úvazků")
+    z.get_by_role("button", name="Zprávy a zápisy").click()
+    z.get_by_role("button", name="Zápis z porady").click()
+    z.locator("#f-body").fill("Stav klasifikace před uzávěrkou")
+    z.locator("#f-uk-co-0").fill("Doplnit známky z fyziky ve 3.A")
+    z.locator("#f-uk-kdo-0").fill("O. Fiala")
+    z.locator("#f-uk-termin-0").fill("2026-11-20")
+    z.get_by_role("button", name="Vytvořit návrh").click()
+    hodnota(z.locator("#text-navrhu"), "Doplnit známky z fyziky ve 3.A (O. Fiala, do 20. 11. 2026)", "zápis z porady má úkol")
+    z.get_by_role("button", name="Schválit").click()
+    ceka(z.locator(".stitek.dobre", has_text="Schváleno"), "zástupce zápis schválil")
+    r.get_by_role("button", name="Zprávy a zápisy").click()
+    ceka(r.locator("td.zle", has_text="20. 11. 2026"), "úkol z porady vidí i ředitelka")
 
-    # 12. Stav přežije nové načtení, pak úklid
-    s.reload()
-    s.wait_for_selector("h1")
-    s.get_by_role("button", name="Ke schválení").click()
-    over(s.locator("tbody tr").count() >= 7, "návrhy přežijí nové načtení stránky")
-    s.get_by_role("button", name="Nastavení").click()
-    s.get_by_role("button", name="Smazat návrhy a záznam").click()
+    # 10. Učitelka nemůže měnit školní řád ani nahrávat data
+    u.get_by_role("button", name="Nastavení").click()
+    over(u.locator("#n-limitAbsenceProcent").is_disabled(), "učitelka má školní řád jen ke čtení")
+    over(u.locator("#n-import").count() == 0, "učitelka nevidí nahrávání dat")
+    r.get_by_role("button", name="Nastavení").click()
+    over(r.locator("#n-import").count() == 1, "ředitelka nahrávání dat vidí")
+    r.screenshot(path=f"{snimky}/06-nastaveni-reditelka.png", full_page=True)
 
-    # 13. Telefon
-    m = kontext.new_page()
-    m.set_viewport_size({"width": 390, "height": 800})
-    m.goto(adresa)
-    m.wait_for_selector("h1")
+    # 11. Záznam: vedení vidí vše
+    r.get_by_role("button", name="Záznam").click()
+    zaznam = r.locator("tbody").inner_text()
+    over("schválil" in zaznam and "přijal formulaci od AI" in zaznam and "Mgr. Tomáš Beran" in zaznam, "záznam ukazuje práci všech tří")
+    over("Rozepsaná věta" not in zaznam and "čl. 12" not in zaznam, "záznam neobsahuje text zpráv")
+    r.screenshot(path=f"{snimky}/07-zaznam.png", full_page=True)
+
+    # 12. Přihlášení vydrží nové načtení stránky; odhlášení ho ukončí
+    u.reload()
+    u.wait_for_selector(".ukol")
+    over("Mgr. Jana Horáková" in u.locator(".kdo").inner_text(), "po novém načtení je učitelka stále přihlášena")
+    u.get_by_role("button", name="Ke schválení").click()
+    over(u.locator("tbody tr").count() == 5, f"učitelka vidí svých 5 návrhů (je {u.locator('tbody tr').count()})")
+    u.get_by_role("button", name="Přepnout osobu").click()
+    ceka(u.locator("h1"), "po odhlášení je zpět úvodní obrazovka", text="Kdo se přihlašuje?")
+    ceka(r.locator(".spojeni"), "ředitelka vidí, že jeden odešel", text="Právě přihlášeno: 2")
+
+    # 13. Učitel bez třídy vidí jen svůj předmět
+    u.get_by_role("button", name="Mgr. Eva Marková").click()
+    u.wait_for_selector(".kdo")
+    u.get_by_role("button", name="Absence a opatření").click()
+    over("Nejste třídním učitelem" in u.locator(".prazdno").inner_text(), "učitelka bez třídy nevidí cizí docházku")
+    u.get_by_role("button", name="Hodnocení").click()
+    over(u.locator(".zalozky button").count() == 4 and "Biologie" in u.locator(".zalozky").inner_text(), "v hodnocení má jen biologii")
+
+    # 14. Telefon
+    m = okno(390, 800)
     presah = m.evaluate("document.documentElement.scrollWidth - window.innerWidth")
-    over(presah <= 0, f"na telefonu stránka nepřetéká do šířky (přesah {presah}px)")
-    m.screenshot(path=f"{snimky}/13-telefon.png")
+    over(presah <= 0, f"na telefonu úvodní stránka nepřetéká (přesah {presah}px)")
+    m.get_by_role("button", name="Mgr. Lucie Sedláčková").click()
+    m.wait_for_selector(".kdo")
+    presah = m.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    over(presah <= 0, f"na telefonu aplikace nepřetéká (přesah {presah}px)")
+    m.screenshot(path=f"{snimky}/08-telefon.png")
     prohlizec.close()
 
 over(not chyby, f"konzole bez chyb ({chyby[:3]})")

@@ -1,6 +1,8 @@
 // Podklady ke klasifikaci. Agent počítá vážený průměr a navrhne stupeň jen tam,
 // kde je průměr jednoznačný. Na hraně mezi dvěma stupni nechává rozhodnutí učiteli.
 
+import { podleZaka } from './absence.js';
+
 export function vazenyPrumer(znamky) {
   const vahy = znamky.reduce((s, z) => s + z.vaha, 0);
   if (!vahy) return null;
@@ -22,7 +24,7 @@ export function navrhStupne(prumer, rad) {
 // Stav jednoho žáka v jednom předmětu. absencePredmetu je řádek ze souhrnu absence.
 export function klasifikaceZaka(zak, predmet, data, nastaveni, absencePredmetu, dnes) {
   const rad = nastaveni.skolniRad;
-  const znamky = data.znamky.filter((z) => z.zak === zak.kod && z.predmet === predmet && z.datum <= dnes);
+  const znamky = (podleZaka(data, 'znamky').get(zak.kod) ?? []).filter((z) => z.predmet === predmet && z.datum <= dnes);
   const prumer = vazenyPrumer(znamky);
   const navrh = navrhStupne(prumer, rad);
   const maloPodkladu = znamky.length < rad.minZnamek;

@@ -4,6 +4,8 @@ Funkce AWS Lambda s veřejnou adresou. Přijme text návrhu se značkami, zavol�
 
 **Stav: nenasazeno.** Logika je otestovaná s náhradním modelem (`test/sluzba.test.mjs`). Šablona `template.yaml` prošla jen kontrolou syntaxe; proti AWS ověřená není.
 
+Od verze 0.2 službu nevolá prohlížeč, ale server Školního agenta (proměnné `AI_ADRESA` a `AI_ZDROJ`). Server posílá v hlavičce Origin hodnotu `AI_ZDROJ`; ta musí být mezi povolenými adresami služby. Před nasazením stojí za to nahradit kontrolu původu sdíleným klíčem, protože volání už nejde z prohlížeče.
+
 ## Co služba dělá
 
 - Zadání pro model skládá sama (`zadani.mjs`). Stránka posílá `{ uloha, text, fakta }`.
