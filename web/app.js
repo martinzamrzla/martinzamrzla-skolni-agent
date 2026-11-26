@@ -75,7 +75,7 @@ function zapis(prace) {
 
 async function nactiJa() {
   const d = await api('GET', '/api/ja');
-  Object.assign(S, { ja: d.ja, login: d.login, rezim: d.rezim, ai: d.ai, prazdna: d.prazdna, nastaveni: d.nastaveni, musiZmenit: d.musiZmenit });
+  Object.assign(S, { ja: d.ja, login: d.login, rezim: d.rezim, ai: d.ai, prazdna: d.prazdna, nahravani: d.nahravani, nastaveni: d.nastaveni, musiZmenit: d.musiZmenit });
   S.verze += 1;
 }
 async function nactiData() {
@@ -556,7 +556,7 @@ const POHLEDY = {
       <p class="uvod">Omluva do ${PREDPIS.lhutaOmluvyDny} kalendářních dnů (§ 67 odst. 1 školského zákona). Výzva ředitele po ${PREDPIS.dnuSouvisleNeomluvene} vyučovacích dnech bez omluvy, lhůta ${PREDPIS.lhutaVyzvyDny} dnů od doručení (§ 68 odst. 2). Tyto hodnoty se v aplikaci nemění.</p>
       ${jeVedeni() ? `<h2>Data školy</h2>
       <p class="uvod">Nahrajte soubory zaci.csv, ucitele.csv, tridy.csv, uvazky.csv, absence.csv, znamky.csv a případně opatreni.csv a podpora.csv. Nahráním nahradíte data celé školy pro všechny přihlášené.</p>
-      <div class="akce"><input id="n-import" type="file" multiple accept=".csv" data-zmena="import" aria-label="Soubory CSV">${S.rezim === 'ukazka' ? '<button class="tl tichy" data-akce="ukazka">Vrátit ukázku do výchozího stavu</button>' : ''}</div>` : ''}
+      <div class="akce">${S.nahravani ? '<input id="n-import" type="file" multiple accept=".csv" data-zmena="import" aria-label="Soubory CSV">' : '<span class="mensi">Ve veřejné ukázce je nahrávání vlastních dat vypnuté.</span>'}${S.rezim === 'ukazka' ? '<button class="tl tichy" data-akce="ukazka">Vrátit ukázku do výchozího stavu</button>' : ''}</div>` : ''}
       <h2>Formulace od AI</h2>
       <p class="uvod">${S.ai ? 'Služba AI je zapnutá. Jména žáků do ní neodcházejí a výsledek prochází kontrolou.' : 'Služba AI není na serveru nastavená. Agent píše návrhy ze šablon.'}</p>
       ${S.login ? `<h2>Heslo</h2>${formularHesla()}` : ''}`;

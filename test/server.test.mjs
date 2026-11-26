@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { spust } from '../server/server.mjs';
+import { aiBedrock, aiSluzba } from '../server/ai.mjs';
+import { Uloziste } from '../server/uloziste.mjs';
 import { Klient, prihlas } from '../tools/klient.mjs';
 import { spustZkusebniAi } from '../tools/zkusebni-ai.mjs';
 import { UKAZKA } from '../web/data/ukazka.js';
@@ -310,7 +312,7 @@ test('režim školy: hesla, zámek po pokusech, vynucená změna prvního hesla'
 
 test('AI: do služby jde text bez jmen, kontrola odmítne nové číslo', async () => {
   const sluzba = await spustZkusebniAi();
-  const s = await skolaSLidmi({ ai: { adresa: sluzba.adresa, zdroj: 'https://skola.example' } });
+  const s = await skolaSLidmi({ ai: () => aiSluzba(sluzba.adresa, 'https://skola.example') });
   const z = zaci(s.beh);
   const { navrh } = (await s.U03.post('/api/navrhy', { druh: 'absence_upozorneni', zak: z.napomenuti })).telo;
   const r = await s.U03.post(`/api/navrhy/${navrh.id}/vylepsi`, { verze: navrh.verze });
@@ -335,7 +337,7 @@ test('AI: do služby jde text bez jmen, kontrola odmítne nové číslo', async 
   assert.equal(sluzba.prijato.length, 1);
   await s.zavri();
 
-  const s2 = await skolaSLidmi({ ai: { adresa: `${sluzba.adresa}?vada=cislo` } });
+  const s2 = await skolaSLidmi({ ai: () => aiSluzba(`${sluzba.adresa}?vada=cislo`) });
   const n2 = (await s2.U03.post('/api/navrhy', { druh: 'absence_upozorneni', zak: zaci(s2.beh).napomenuti })).telo.navrh;
   const vadne = await s2.U03.post(`/api/navrhy/${n2.id}/vylepsi`, { verze: n2.verze });
   assert.equal(vadne.telo.kontrola.ok, false);
@@ -347,4 +349,57 @@ test('AI: do služby jde text bez jmen, kontrola odmítne nové číslo', async 
   assert.equal((await s2.U01.post(`/api/navrhy/${vyzva.id}/vylepsi`, { verze: vyzva.verze })).stav, 400);
   await s2.zavri();
   await sluzba.zavri();
+});
+
+test('AI přes Bedrock: denní strop útraty platí i po restartu a text se neloguje', async () => {
+  const uloziste = new Uloziste();
+  const logy = [];
+  let volani = 0;
+  const model = async (zadani) => {
+    volani += 1;
+    assert.match(zadani.user, /^<navrh>/);
+    // 100 000 tokenů na vstupu a 20 000 na výstupu = 0,33 + 0,33 USD
+    return { text: 'Vážení,\n\n[ZAK]\n\n[UCITEL]', vstupTokeny: 100_000, vystupTokeny: 20_000 };
+  };
+  const nova = () => aiBedrock({ model, uloziste, denniStropUsd: 1.35, ted: () => new Date('2026-11-26T10:00:00Z'), log: (r) => logy.push(r) });
+  const pozadavek = { uloha: 'prospech', text: 'Dobrý den,\n\n[ZAK] tajná věta\n\n[UCITEL]', fakta: {} };
+  let ai = nova();
+  assert.match(await ai.volej(pozadavek), /^Vážení/);
+  assert.ok(Math.abs(ai.utrataDnes().utrata - 0.66) < 1e-9);
+  await ai.volej(pozadavek);
+  // Po "restartu" (nová instance nad stejnou databází) útrata zůstává a třetí volání neprojde.
+  ai = nova();
+  assert.equal(ai.utrataDnes().volani, 2);
+  await assert.rejects(() => ai.volej(pozadavek), (chyba) => chyba.stav === 429 && /limit AI je vyčerpaný/.test(chyba.message));
+  assert.equal(volani, 2);
+  // Další den se počítá od nuly.
+  const zitra = aiBedrock({ model, uloziste, denniStropUsd: 1.35, ted: () => new Date('2026-11-27T08:00:00Z') });
+  assert.equal(zitra.utrataDnes().utrata, 0);
+  // Neplatný vstup model nezavolá; do logu nejde text.
+  await assert.rejects(() => zitra.volej({ uloha: 'vyzva_68', text: 'x' }), (chyba) => chyba.stav === 400);
+  assert.ok(!logy.join('\n').includes('tajná věta') && logy.join('\n').includes('prospech'));
+  uloziste.zavri();
+});
+
+test('souběžná volání AI strop společně nepřekročí', async () => {
+  const uloziste = new Uloziste();
+  let volani = 0;
+  const model = async () => {
+    volani += 1;
+    await cekejMs(20);
+    return { text: 'x', vstupTokeny: 10_000, vystupTokeny: 1_000 };
+  };
+  const ai = aiBedrock({ model, uloziste, denniStropUsd: 0.2, odhadVolaniUsd: 0.05 });
+  const vysledky = await Promise.allSettled(Array.from({ length: 10 }, () => ai.volej({ uloha: 'prospech', text: 'Dobrý den', fakta: {} })));
+  assert.equal(vysledky.filter((v) => v.status === 'fulfilled').length, 4);
+  assert.equal(volani, 4);
+  uloziste.zavri();
+});
+
+test('veřejná ukázka: vlastní data nenahraje ani vedení', async () => {
+  const beh = await server({ bezNahravani: true });
+  const reditelka = await prihlas(beh.adresa, { osoba: 'U01' });
+  assert.equal((await reditelka.get('/api/ja')).telo.nahravani, false);
+  assert.equal((await reditelka.post('/api/data', { soubory: UKAZKA })).stav, 403);
+  assert.equal((await reditelka.post('/api/ukazka/obnov')).stav, 200);
 });

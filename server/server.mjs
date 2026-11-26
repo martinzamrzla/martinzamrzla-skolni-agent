@@ -11,6 +11,7 @@ import { gzip } from 'node:zlib';
 import { Uloziste } from './uloziste.mjs';
 import { ChybaPrihlaseni, Ucty } from './ucty.mjs';
 import { Chyba, Skola, proObrazovku } from './skola.mjs';
+import { ChybaAi } from './ai.mjs';
 import { smiSchvalit } from '../web/core/fronta.js';
 import { jeVedeni, vidiNavrh } from '../web/core/rozsah.js';
 
@@ -26,11 +27,24 @@ const HLAVICKY = {
 };
 
 // rezim: 'ukazka' (smyšlená data, přihlášení výběrem osoby bez hesla) nebo 'skola' (účty s hesly).
-export async function spust({ port = 0, cestaDb = ':memory:', rezim = 'ukazka', ai = null, bezpecneCookie = false, log = () => {} } = {}) {
+// ai: funkce (uloziste) => { volej(pozadavek) } z ai.mjs, nebo null.
+// bezNahravani: veřejná ukázka, do které nikdo nesmí nahrát vlastní data.
+export async function spust({ port = 0, cestaDb = ':memory:', rezim = 'ukazka', ai: vytvorAi = null, bezNahravani = false, bezpecneCookie = false, log = () => {} } = {}) {
   const uloziste = new Uloziste(cestaDb);
   const ucty = new Ucty(uloziste);
   const skola = new Skola(uloziste, { ukazka: rezim === 'ukazka' });
+  const ai = vytvorAi ? await vytvorAi(uloziste) : null;
   const klienti = new Set();
+  // Jedna osoba smí AI zavolat nejvýš třicetkrát za hodinu; hlavní pojistkou je denní strop.
+  const volaniAi = new Map();
+  function smiVolatAi(kod) {
+    const hranice = Date.now() - 3_600_000;
+    const casy = (volaniAi.get(kod) ?? []).filter((c) => c > hranice);
+    if (casy.length >= 30) return false;
+    casy.push(Date.now());
+    volaniAi.set(kod, casy);
+    return true;
+  }
 
   const posli = (odpoved, stav, telo, hlavicky = {}) => {
     odpoved.writeHead(stav, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...HLAVICKY, ...hlavicky });
@@ -115,7 +129,7 @@ export async function spust({ port = 0, cestaDb = ':memory:', rezim = 'ukazka', 
   }
   const tep = setInterval(() => {
     for (const klient of klienti) klient.odpoved.write(': tep\n\n');
-  }, 25_000);
+  }, 15_000);
   tep.unref();
 
   // ---- API ----
@@ -167,7 +181,7 @@ export async function spust({ port = 0, cestaDb = ':memory:', rezim = 'ukazka', 
       const { relace, kdo } = prihlaseny(pozadavek, { iSeZmenouHesla: true });
       const n = skola.nastaveni;
       return posli(odpoved, 200, {
-        ja: kdo, login: relace.login, musiZmenit: relace.musiZmenit, rezim, ai: Boolean(ai), prazdna: skola.prazdna,
+        ja: kdo, login: relace.login, musiZmenit: relace.musiZmenit, rezim, ai: Boolean(ai), prazdna: skola.prazdna, nahravani: !bezNahravani,
         nastaveni: { skola: n.skola, kalendar: n.kalendar, skolniRad: n.skolniRad, upozornitDniPredem: n.upozornitDniPredem },
       });
     }
@@ -228,19 +242,12 @@ export async function spust({ port = 0, cestaDb = ':memory:', rezim = 'ukazka', 
       if (metoda === 'POST' && akce === 'vylepsi') {
         if (!ai) throw new Chyba(400, 'Služba AI není na serveru nastavená. Text zůstává ze šablony.');
         const { navrh: puvodni, text } = skola.textProModel(id, verze, kdo);
+        if (!smiVolatAi(kdo.kod)) throw new Chyba(429, 'Za poslední hodinu jste AI použili třicetkrát. Zkuste to později.');
         let odModelu;
         try {
-          const r = await fetch(ai.adresa, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', ...(ai.zdroj ? { origin: ai.zdroj } : {}) },
-            body: JSON.stringify({ uloha: puvodni.druh, text, fakta: puvodni.fakta }),
-            signal: AbortSignal.timeout(30_000),
-          });
-          const data = await r.json().catch(() => ({}));
-          if (!r.ok) throw new Error(data.chyba || `služba odpověděla chybou ${r.status}`);
-          odModelu = data.text;
+          odModelu = await ai.volej({ uloha: puvodni.druh, text, fakta: puvodni.fakta });
         } catch (chyba) {
-          throw new Chyba(502, `AI se nepodařilo zavolat: ${chyba.message}`);
+          throw new Chyba(chyba instanceof ChybaAi ? chyba.stav : 502, chyba instanceof ChybaAi ? chyba.message : 'AI se nepodařilo zavolat.');
         }
         // Mezi odesláním a odpovědí mohl návrh někdo změnit; verze to odhalí.
         const { navrh, kontrola } = skola.prijmiFormulaci(id, verze, text, odModelu, kdo, new Date().toISOString());
@@ -256,6 +263,7 @@ export async function spust({ port = 0, cestaDb = ':memory:', rezim = 'ukazka', 
     }
 
     if (metoda === 'POST' && cesta === '/api/data') {
+      if (bezNahravani) throw new Chyba(403, 'Do veřejné ukázky se vlastní data nenahrávají. Pro skutečnou školu se zřizuje samostatná instalace.');
       const t = await telo(pozadavek, 30_000_000);
       const souhrn = skola.nahrajData(t.soubory ?? {}, kdo);
       obnovProfily();
@@ -314,6 +322,7 @@ export async function spust({ port = 0, cestaDb = ':memory:', rezim = 'ukazka', 
     adresa: `http://localhost:${server.address().port}`,
     skola,
     ucty,
+    ai,
     pripojeno: () => klienti.size,
     async zavri() {
       clearInterval(tep);

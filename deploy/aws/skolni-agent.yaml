@@ -1,0 +1,219 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Nuharis Skolni agent - verejna ukazka. Jeden maly server s diskem, pred nim
+  CloudFront kvuli HTTPS. Server vola Bedrock primo a hlida denni strop utraty.
+  Smazanim zasobniku zmizi vse vcetne dat na disku.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Verejna podsit (server potrebuje ven na GitHub, npm a Bedrock).
+  CloudFrontPrefixList:
+    Type: String
+    Description: ID seznamu adres com.amazonaws.global.cloudfront.origin-facing v tomto regionu.
+  ModelId:
+    Type: String
+    Default: eu.anthropic.claude-sonnet-4-6
+  ModelArny:
+    Type: CommaDelimitedList
+    Description: ARN inferencniho profilu a modelu, ktere smi server volat.
+  DenniStropUsd:
+    Type: String
+    Default: '9.50'
+    Description: Denni strop utraty za AI v USD. Server nad nej model nezavola.
+  RepoUrl:
+    Type: String
+    Default: https://github.com/martinzamrzla/martinzamrzla-skolni-agent
+  Vetev:
+    Type: String
+    Default: main
+  TypServeru:
+    Type: String
+    Default: t4g.micro
+    AllowedValues: [t4g.micro, t4g.small, t4g.medium]
+  Obraz:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
+
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        # Sprava serveru pres Systems Manager, bez SSH a bez otevreneho portu 22.
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: jen-model
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Ref ModelArny
+
+  Profil:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref Role]
+
+  Brana:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Skolni agent - dovnitr jen z CloudFrontu
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourcePrefixListId: !Ref CloudFrontPrefixList
+          Description: aplikace jen pres CloudFront
+
+  Adresa:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags:
+        - Key: Name
+          Value: nuharis-skola
+
+  Server:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Obraz
+      InstanceType: !Ref TypServeru
+      IamInstanceProfile: !Ref Profil
+      SubnetId: !Ref SubnetId
+      SecurityGroupIds: [!Ref Brana]
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 8
+            VolumeType: gp3
+            Encrypted: true
+      Tags:
+        - Key: Name
+          Value: nuharis-skola
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          dnf install -y git tar xz
+
+          # Node.js 22 z nodejs.org; soubor se overi proti zverejnenemu otisku.
+          cd /tmp
+          curl -fsSLO https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt
+          SOUBOR=$(grep 'linux-arm64.tar.xz$' SHASUMS256.txt | awk '{print $2}')
+          curl -fsSLO "https://nodejs.org/dist/latest-v22.x/$SOUBOR"
+          grep " $SOUBOR$" SHASUMS256.txt | sha256sum -c -
+          mkdir -p /opt/node
+          tar -xJf "$SOUBOR" -C /opt/node --strip-components=1
+          export PATH=/opt/node/bin:$PATH
+
+          useradd --system --home-dir /opt/skolni-agent --shell /sbin/nologin skolniagent
+          git clone --depth 1 --branch ${Vetev} ${RepoUrl} /opt/skolni-agent
+          cd /opt/skolni-agent
+          npm install --omit=dev --no-audit --no-fund
+          mkdir -p /var/lib/skolni-agent
+          chown skolniagent: /var/lib/skolni-agent
+
+          cat > /etc/systemd/system/skolni-agent.service <<'KONEC'
+          [Unit]
+          Description=Nuharis Skolni agent
+          After=network-online.target
+          Wants=network-online.target
+
+          [Service]
+          User=skolniagent
+          WorkingDirectory=/opt/skolni-agent
+          Environment=PORT=8080
+          Environment=REZIM=ukazka
+          Environment=VEREJNA_UKAZKA=1
+          Environment=DATA=/var/lib/skolni-agent/ukazka.sqlite
+          Environment=BEZPECNE_COOKIE=1
+          Environment=AWS_REGION=${AWS::Region}
+          Environment=AI_MODEL=${ModelId}
+          Environment=AI_STROP_USD=${DenniStropUsd}
+          ExecStart=/opt/node/bin/node --disable-warning=ExperimentalWarning server/start.mjs
+          Restart=always
+          RestartSec=3
+          NoNewPrivileges=true
+          ProtectSystem=strict
+          ProtectHome=true
+          PrivateTmp=true
+          ReadWritePaths=/var/lib/skolni-agent
+
+          [Install]
+          WantedBy=multi-user.target
+          KONEC
+
+          # Aktualizace na novou verzi z repozitare: sudo skolni-agent-aktualizuj
+          cat > /usr/local/bin/skolni-agent-aktualizuj <<'KONEC'
+          #!/bin/bash
+          set -euo pipefail
+          export PATH=/opt/node/bin:$PATH
+          cd /opt/skolni-agent
+          git pull --ff-only
+          npm install --omit=dev --no-audit --no-fund
+          systemctl restart skolni-agent
+          sleep 2
+          curl -fsS http://localhost:8080/health
+          KONEC
+          chmod +x /usr/local/bin/skolni-agent-aktualizuj
+
+          systemctl daemon-reload
+          systemctl enable --now skolni-agent
+
+  PrirazeniAdresy:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt Adresa.AllocationId
+      InstanceId: !Ref Server
+
+  Distribuce:
+    Type: AWS::CloudFront::Distribution
+    DependsOn: PrirazeniAdresy
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Nuharis Skolni agent - ukazka
+        HttpVersion: http2
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: server
+            # Verejne jmeno serveru odvozene z pevne adresy: ec2-A-B-C-D.region.compute.amazonaws.com
+            DomainName: !Sub
+              - ec2-${Pomlcky}.${AWS::Region}.compute.amazonaws.com
+              - Pomlcky: !Join ['-', !Split ['.', !GetAtt Adresa.PublicIp]]
+            CustomOriginConfig:
+              HTTPPort: 8080
+              OriginProtocolPolicy: http-only
+              # Proud udalosti posila tep kazdych 15 s; limit musi byt delsi.
+              OriginReadTimeout: 60
+              OriginKeepaliveTimeout: 60
+        DefaultCacheBehavior:
+          TargetOriginId: server
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+          Compress: false
+          # Spravovane zasady: nic neukladat do mezipameti; predat vse krome hlavicky Host.
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+
+Outputs:
+  Adresa:
+    Description: Adresa aplikace.
+    Value: !Sub https://${Distribuce.DomainName}
+  Server:
+    Description: ID serveru (sprava pres Systems Manager).
+    Value: !Ref Server
