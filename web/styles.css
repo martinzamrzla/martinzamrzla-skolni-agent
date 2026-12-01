@@ -188,6 +188,13 @@ a.tl{text-decoration:none;display:inline-block}
 
 .tisk{display:none}
 
+/* Patička s provozovatelem a informací o AI. Uvnitř panelů předvedení se nezobrazuje, je jednou pod nimi. */
+.provozovatel{border-top:1px solid var(--line);background:var(--bg2);color:var(--dim);font-size:12.5px;line-height:1.55;padding:12px 18px}
+.provozovatel p{margin:0 0 4px;max-width:120ch}
+.provozovatel p:last-child{margin:0}
+.provozovatel a{color:var(--sig)}
+.v-panelu .provozovatel{display:none}
+
 @media (max-width:900px){
   .ram{grid-template-columns:1fr}
   .bok{position:static;height:auto;padding:14px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}
@@ -204,5 +211,6 @@ a.tl{text-decoration:none;display:inline-block}
 @media print{
   body{background:#fff;color:#000}
   .ram{display:none}
+  .provozovatel{display:none}
   .tisk{display:block;white-space:pre-wrap;font:12pt/1.5 Georgia,serif;padding:0;margin:0}
 }
